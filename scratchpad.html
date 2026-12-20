@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Scratchpad</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e0a800'/%3E%3Cpath d='M18 22h28M18 32h28M18 42h18' fill='none' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f4f4f7; --surface:#fff; --surface-2:#f0f0f5; --hover:rgba(20,20,40,.055);
+  --text:#17171c; --muted:#6a6a78; --faint:#a3a3b0; --border:rgba(20,20,40,.09);
+  --accent:#5a5bd8; --accent-ink:#fff; --accent-soft:rgba(90,91,216,.12);
+  --danger:#d64545; --danger-soft:rgba(214,69,69,.11);
+  --shadow:0 1px 2px rgba(20,20,40,.04),0 6px 20px -12px rgba(20,20,40,.18);
+  --shadow-lg:0 14px 40px -10px rgba(20,20,40,.3),0 2px 6px rgba(20,20,40,.08);
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
+  --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+  --accent:#8b8dff; --accent-ink:#0f0f12; --accent-soft:rgba(139,141,255,.16);
+  --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px -12px rgba(0,0,0,.6);
+  --shadow-lg:0 16px 48px -8px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
+    --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+    --accent:#8b8dff; --accent-ink:#0f0f12; --accent-soft:rgba(139,141,255,.16);
+    --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px -12px rgba(0,0,0,.6);
+    --shadow-lg:0 16px 48px -8px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);
+    color-scheme:dark;
+  }
+}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text)}
+body{font:14.5px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit}
+svg{display:block}
+::-webkit-scrollbar{width:12px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--faint)}
+[hidden]{display:none!important}
+
+/* Colours (same set as tasks.html) */
+[data-color=red]{--tc:#e5484d} [data-color=orange]{--tc:#f2711c} [data-color=yellow]{--tc:#e0a800}
+[data-color=green]{--tc:#2f9e66} [data-color=blue]{--tc:#3b82f6} [data-color=purple]{--tc:#8b5cf6}
+
+/* Tab bar */
+.bar{display:flex;align-items:flex-end;gap:4px;padding:8px 8px 0 10px;flex:none}
+.tabs{display:flex;align-items:flex-end;gap:3px;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-top:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;display:flex;align-items:center;gap:4px;height:34px;max-width:200px;min-width:64px;padding:0 4px 0 12px;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;color:var(--muted);font-size:13px;font-weight:560;cursor:default;user-select:none;flex:none;transition:background .15s,color .15s}
+.tab:hover{background:var(--hover);color:var(--text)}
+.tab[data-color]{color:color-mix(in srgb,var(--tc) 70%,var(--text));background:color-mix(in srgb,var(--tc) 12%,transparent)}
+.tab[data-color]:hover{background:color-mix(in srgb,var(--tc) 18%,transparent)}
+.tab[data-color]::before{content:"";position:absolute;left:10px;right:10px;top:-1px;height:3px;border-radius:0 0 3px 3px;background:var(--tc)}
+.tab.active{background:var(--surface);color:var(--text);border-color:var(--border);box-shadow:0 -4px 12px -8px rgba(0,0,0,.25)}
+.tab.active[data-color]{background:color-mix(in srgb,var(--tc) 9%,var(--surface));border-color:color-mix(in srgb,var(--tc) 30%,transparent)}
+.tab.active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:inherit}
+.tab.dragging{opacity:.35}
+.tname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.tname.auto{font-style:italic;font-weight:500}
+.tab input{width:120px;border:0;outline:0;background:var(--surface-2);color:var(--text);font:inherit;padding:3px 6px;border-radius:6px;box-shadow:0 0 0 2px var(--accent-soft)}
+.tclose{width:22px;height:22px;flex:none;border:0;border-radius:6px;background:transparent;color:var(--faint);display:grid;place-items:center;cursor:pointer;opacity:0;padding:0}
+.tclose svg{width:12px;height:12px}
+.tab:hover .tclose,.tab.active .tclose{opacity:1}
+.tclose:hover{background:var(--danger-soft);color:var(--danger)}
+.icon-btn{width:32px;height:32px;border:0;border-radius:9px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s;flex:none}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.icon-btn svg{width:17px;height:17px}
+.icon-btn.sm{width:28px;height:28px;border-radius:8px}
+.icon-btn.sm svg{width:15px;height:15px}
+.icon-btn.on{color:var(--accent)}
+.new-btn{margin-bottom:2px}
+.spacer{flex:1}
+.bar .right{display:flex;gap:2px;margin-bottom:2px;position:relative}
+
+/* Page */
+.page{flex:1;min-height:0;margin:0 8px;background:var(--surface);border:1px solid var(--border);border-radius:0 12px 0 0;box-shadow:var(--shadow);position:relative;display:flex}
+.page[data-color]{background:color-mix(in srgb,var(--tc) 9%,var(--surface));border-color:color-mix(in srgb,var(--tc) 30%,transparent)}
+.page.first{border-top-left-radius:0}
+.page textarea{flex:1;width:100%;height:100%;border:0;outline:0;resize:none;background:transparent;color:var(--text);font:inherit;font-size:15px;line-height:1.55;padding:16px 18px 30px;tab-size:4}
+.page textarea::placeholder{color:var(--faint)}
+body.mono .page textarea{font-family:"Cascadia Mono","Cascadia Code",Consolas,"SF Mono",Menlo,monospace;font-size:13.5px}
+body.nowrap .page textarea{white-space:pre;overflow-x:auto}
+.page[data-color] textarea::selection{background:color-mix(in srgb,var(--tc) 30%,transparent)}
+
+/* Status bar */
+.status{flex:none;display:flex;align-items:center;gap:4px;margin:0 8px 8px;padding:4px 6px 4px 8px;background:var(--surface);border:1px solid var(--border);border-top:0;border-radius:0 0 12px 12px;font-size:12px;color:var(--muted)}
+.status.tinted{background:color-mix(in srgb,var(--tc) 9%,var(--surface));border-color:color-mix(in srgb,var(--tc) 30%,transparent)}
+.status .info{margin-left:auto;padding-right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status .saved{color:var(--faint)}
+.cdot{display:block;width:13px;height:13px;border-radius:50%;background:var(--tc)}
+.sbtn{height:28px;border:0;border-radius:8px;background:transparent;color:var(--muted);display:flex;align-items:center;gap:6px;padding:0 9px 0 7px;cursor:pointer;font-size:12.5px;font-weight:550}
+.sbtn svg{width:15px;height:15px}
+.sbtn:hover{background:var(--hover);color:var(--text)}
+.sbtn.danger:hover{background:var(--danger-soft);color:var(--danger)}
+
+/* Popover + menu */
+.popover,.menu{position:fixed;z-index:50;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);animation:popin .14s ease-out}
+.popover{padding:8px}
+.menu{position:absolute;top:38px;right:0;min-width:210px;padding:5px}
+.swatches{display:flex;gap:6px}
+.swatch{width:26px;height:26px;padding:0;border:0;border-radius:50%;background:var(--tc);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .1s}
+.swatch:hover{transform:scale(1.1)}
+.swatch svg{width:13px;height:13px;visibility:hidden}
+.swatch[aria-pressed=true]{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--tc)}
+.swatch[aria-pressed=true] svg{visibility:visible}
+.swatch.none{background:transparent;border:1.5px dashed var(--faint);color:var(--faint);--tc:var(--faint)}
+.swatch.none svg{visibility:visible}
+.swatch:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.pop-acts{display:flex;gap:2px;margin-top:8px;padding-top:6px;border-top:1px solid var(--border)}
+.pop-acts button{flex:1;border:0;background:transparent;border-radius:8px;padding:6px 8px;font-size:12.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.pop-acts button svg{width:14px;height:14px}
+.pop-acts button:hover{background:var(--hover)}
+.pop-acts button.danger{color:var(--danger)}
+.pop-acts button.danger:hover{background:var(--danger-soft)}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:8px;font-size:13.5px;cursor:pointer}
+.menu button svg{width:16px;height:16px;color:var(--muted)}
+.menu button:hover{background:var(--hover)}
+.menu button .tick{margin-left:auto;color:var(--accent);visibility:hidden}
+.menu button[aria-checked=true] .tick{visibility:visible}
+.menu hr{border:0;border-top:1px solid var(--border);margin:4px 2px}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:52px;transform:translate(-50%,12px);opacity:0;visibility:hidden;display:flex;align-items:center;gap:10px;padding:7px 7px 7px 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);font-size:13px;transition:opacity .18s,transform .18s,visibility .18s;z-index:60;white-space:nowrap}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.toast button{border:0;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:12.5px;padding:5px 11px;border-radius:8px;cursor:pointer}
+
+@keyframes popin{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <button class="icon-btn new-btn" id="newBtn" type="button" title="New tab (Alt+N)"></button>
+  <div class="spacer"></div>
+  <div class="right">
+    <button class="icon-btn" id="themeBtn" type="button"></button>
+    <button class="icon-btn" id="menuBtn" type="button" title="More" aria-haspopup="menu"></button>
+    <div class="menu" id="menu" role="menu" hidden>
+      <button type="button" data-act="mono" role="menuitemcheckbox"><span data-icon="code"></span>Monospace font<span class="tick" data-icon="check"></span></button>
+      <button type="button" data-act="wrap" role="menuitemcheckbox"><span data-icon="wrap"></span>Wrap long lines<span class="tick" data-icon="check"></span></button>
+      <hr>
+      <button type="button" data-act="savetxt" role="menuitem"><span data-icon="file"></span>Save tab as .txt…</button>
+      <button type="button" data-act="export" role="menuitem"><span data-icon="download"></span>Export all tabs…</button>
+      <button type="button" data-act="import" role="menuitem"><span data-icon="upload"></span>Import tabs…</button>
+    </div>
+  </div>
+</div>
+
+<main class="page" id="page"></main>
+
+<footer class="status" id="status">
+  <button class="sbtn" id="colorBtn" type="button" title="Tab colour"></button>
+  <button class="sbtn" id="copyBtn" type="button" title="Copy the whole tab (Ctrl+Shift+C)"><span data-icon="copy"></span>Copy all</button>
+  <button class="sbtn" id="pasteBtn" type="button" title="Paste at the cursor"><span data-icon="paste"></span>Paste</button>
+  <button class="sbtn danger" id="clearBtn" type="button" title="Empty this tab"><span data-icon="eraser"></span>Clear</button>
+  <span class="info" id="info"></span>
+</footer>
+
+<div class="popover" id="colorPop" role="dialog" aria-label="Tab colour and actions" hidden>
+  <div class="swatches" id="swatches"></div>
+  <div class="pop-acts" id="popActs">
+    <button type="button" data-act="rename"><span data-icon="edit"></span>Rename</button>
+    <button type="button" data-act="close" class="danger"><span data-icon="x"></span>Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="toastUndo">Undo</button></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- config ---------- */
+const KEY  = 'scratchpad-app.v1.tabs';     // file:// pages share one localStorage, so keys are namespaced
+const PKEY = 'scratchpad-app.v1.prefs';
+const WKEY = 'scratchpad-app.v1.window';
+const COLORS = { red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', blue: 'Blue', purple: 'Purple' };
+
+/* ---------- icons ---------- */
+const sv = (p, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  plus: sv('<path d="M12 5v14M5 12h14"/>', 2),
+  x: sv('<path d="M7 7l10 10M17 7L7 17"/>', 2.2),
+  check: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 3),
+  edit: sv('<path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>'),
+  copy: sv('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/>'),
+  paste: sv('<rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 4.5V3.8c0-.4.3-.8.8-.8h4.4c.5 0 .8.4.8.8v.7M9 11h6M9 15h4"/>'),
+  eraser: sv('<path d="M8.5 20H20M4.7 14.3l8.6-8.6a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L11 20H8.5l-3.8-3.8a1.4 1.4 0 0 1 0-1.9zM9 10l6 6"/>'),
+  sun: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>'),
+  moon: sv('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+  auto: sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>'),
+  more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>',
+  download: sv('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>'),
+  upload: sv('<path d="M12 16V5M7 9.5l5-5 5 5M5 20h14"/>'),
+  file: sv('<path d="M6 3.5h8l4.5 4.5v12.5H6z"/><path d="M13.5 3.5V8.5h5M9 13h6M9 16.5h4"/>'),
+  code: sv('<path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5"/>'),
+  wrap: sv('<path d="M4 6h16M4 12h13a3 3 0 0 1 0 6h-4M15 15.5L12.5 18l2.5 2.5M4 18h5"/>'),
+  palette: sv('<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.1 0 1.8-.7 1.8-1.6 0-1-.8-1.5-.8-2.4 0-1 .8-1.8 1.9-1.8h2.1c2.1 0 3.5-1.5 3.5-3.6 0-4.3-3.9-7.6-8.5-7.6z"/><circle cx="7.6" cy="11.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="7.9" r="1.1" fill="currentColor" stroke="none"/>'),
+  slash: sv('<path d="M7 17L17 7"/>', 2.2),
+};
+document.querySelectorAll('[data-icon]').forEach(el => { const t = document.createElement('template'); t.innerHTML = ICON[el.dataset.icon]; const s = t.content.firstChild; if (el.classList.contains('tick')) { s.classList.add('tick'); } el.replaceWith(s); });
+
+const $ = s => document.querySelector(s);
+const els = {
+  tabs: $('#tabs'), newBtn: $('#newBtn'), themeBtn: $('#themeBtn'), menuBtn: $('#menuBtn'), menu: $('#menu'),
+  page: $('#page'), status: $('#status'), colorBtn: $('#colorBtn'), copyBtn: $('#copyBtn'), pasteBtn: $('#pasteBtn'),
+  clearBtn: $('#clearBtn'), info: $('#info'), cpop: $('#colorPop'), swatches: $('#swatches'), popActs: $('#popActs'),
+  toast: $('#toast'), toastMsg: $('#toastMsg'), toastUndo: $('#toastUndo'), importFile: $('#importFile'),
+};
+els.newBtn.innerHTML = ICON.plus;
+els.menuBtn.innerHTML = ICON.more;
+
+/* ---------- state ---------- */
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function normalize(r) {
+  if (!r || typeof r !== 'object') return null;
+  return {
+    id: String(r.id || uid()),
+    title: typeof r.title === 'string' && r.title.trim() ? r.title.trim().slice(0, 80) : null,  // null = use first line
+    color: Object.hasOwn(COLORS, r.color) ? r.color : null,
+    text: typeof r.text === 'string' ? r.text : '',
+    updated: +r.updated || Date.now(),
+    sel: Array.isArray(r.sel) ? r.sel.slice(0, 2).map(n => +n || 0) : [0, 0],
+    scroll: +r.scroll || 0,
+  };
+}
+const blank = () => normalize({ id: uid() });
+function load() {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY));
+    const tabs = Array.isArray(v?.tabs) ? v.tabs.map(normalize).filter(Boolean) : [];
+    if (tabs.length) return { tabs, active: tabs.some(t => t.id === v.active) ? v.active : tabs[0].id };
+  } catch {}
+  const t = blank();
+  return { tabs: [t], active: t.id };
+}
+function loadPrefs() {
+  const d = { theme: 'auto', mono: false, wrap: true };
+  try { return { ...d, ...JSON.parse(localStorage.getItem(PKEY) || '{}') }; } catch { return d; }
+}
+let state = load();
+let prefs = loadPrefs();
+const find = id => state.tabs.find(t => t.id === id);
+const active = () => find(state.active);
+const editors = new Map();   // id -> textarea; one per tab so each keeps its own native undo history
+
+let saveTimer = null, dirty = false;
+function save() {
+  clearTimeout(saveTimer); dirty = false;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); showInfo(); }
+  catch { toast('Could not save, storage full or unavailable'); }
+}
+const saveSoon = () => { dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); showInfo(); };
+const savePrefs = () => { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch {} };
+
+/* ---------- titles ---------- */
+const autoTitle = t => { const l = t.text.split('\n').find(s => s.trim()); return l ? l.trim().slice(0, 40) : 'Empty'; };
+const titleOf = t => t.title || autoTitle(t);
+
+/* ---------- rendering ---------- */
+function tabEl(t) {
+  const d = document.createElement('div');
+  d.className = 'tab' + (t.id === state.active ? ' active' : '');
+  d.dataset.id = t.id;
+  d.setAttribute('role', 'tab');
+  d.setAttribute('aria-selected', t.id === state.active);
+  if (t.color) d.dataset.color = t.color;
+  d.title = 'Double-click to rename · right-click for colour';
+  const n = document.createElement('span');
+  n.className = 'tname' + (t.title ? '' : ' auto');
+  n.textContent = titleOf(t);
+  d.append(n);
+  const x = document.createElement('button');
+  x.type = 'button'; x.className = 'tclose'; x.title = 'Close tab'; x.innerHTML = ICON.x; x.tabIndex = -1;
+  d.append(x);
+  return d;
+}
+function renderTabs() {
+  els.tabs.replaceChildren(...state.tabs.map(tabEl));
+  els.tabs.querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+function editorFor(t) {
+  let ta = editors.get(t.id);
+  if (!ta) {
+    ta = document.createElement('textarea');
+    ta.spellcheck = false;
+    ta.placeholder = 'Type, scribble or paste anything here…';
+    ta.value = t.text;
+    ta.dataset.id = t.id;
+    ta.hidden = true;
+    ta.addEventListener('input', () => {
+      const tab = find(ta.dataset.id); if (!tab) return;
+      tab.text = ta.value; tab.updated = Date.now();
+      if (!tab.title) { const n = els.tabs.querySelector(`.tab[data-id="${CSS.escape(tab.id)}"] .tname`); if (n) n.textContent = autoTitle(tab); }
+      saveSoon();
+    });
+    ta.addEventListener('keydown', onEditorKey);
+    ta.addEventListener('select', showInfo);
+    ta.addEventListener('keyup', showInfo);
+    ta.addEventListener('mouseup', showInfo);
+    els.page.append(ta);
+    editors.set(t.id, ta);
+  }
+  return ta;
+}
+function rememberPos() {
+  const t = active(), ta = t && editors.get(t.id);
+  if (ta && !ta.hidden) { t.sel = [ta.selectionStart, ta.selectionEnd]; t.scroll = ta.scrollTop; }
+}
+function renderPage(focus = true) {
+  const t = active();
+  for (const [id, ta] of editors) if (!find(id)) { ta.remove(); editors.delete(id); }
+  for (const tab of state.tabs) editorFor(tab).hidden = tab.id !== t.id;
+  const ta = editors.get(t.id);
+  for (const el of [els.page, els.status]) { if (t.color) el.dataset.color = t.color; else delete el.dataset.color; }
+  els.status.classList.toggle('tinted', !!t.color);
+  els.page.classList.toggle('first', state.tabs[0].id === t.id);
+  els.colorBtn.innerHTML = (t.color ? `<span class="cdot" data-color="${t.color}"></span>` : ICON.palette) + `<span>${t.color ? COLORS[t.color] : 'Colour'}</span>`;
+  ta.scrollTop = t.scroll;
+  if (focus) { ta.focus({ preventScroll: true }); try { ta.setSelectionRange(...t.sel); } catch {} ta.scrollTop = t.scroll; }
+  document.title = `${titleOf(t)} · Scratchpad`;
+  showInfo();
+}
+function render(focus = true) { renderTabs(); renderPage(focus); }
+
+function showInfo() {
+  const t = active(), ta = editors.get(t.id); if (!ta) return;
+  const v = ta.value;
+  const words = (v.match(/\S+/g) || []).length;
+  const lines = v ? v.split('\n').length : 0;
+  let s = `${lines} line${lines === 1 ? '' : 's'} · ${words} word${words === 1 ? '' : 's'} · ${v.length} char${v.length === 1 ? '' : 's'}`;
+  const sel = ta.selectionEnd - ta.selectionStart;
+  if (sel > 0 && document.activeElement === ta) s = `${sel} selected · ` + s;
+  els.info.replaceChildren(s);
+  const sv = document.createElement('span'); sv.className = 'saved'; sv.textContent = dirty ? ' · saving…' : ' · saved';
+  els.info.append(sv);
+}
+
+function applyPrefs() {
+  const r = document.documentElement;
+  if (prefs.theme === 'auto') delete r.dataset.theme; else r.dataset.theme = prefs.theme;
+  els.themeBtn.innerHTML = ICON[prefs.theme === 'auto' ? 'auto' : prefs.theme === 'light' ? 'sun' : 'moon'];
+  els.themeBtn.title = `Theme: ${prefs.theme === 'auto' ? 'follow system' : prefs.theme} (click to change)`;
+  document.body.classList.toggle('mono', !!prefs.mono);
+  document.body.classList.toggle('nowrap', !prefs.wrap);
+  els.menu.querySelector('[data-act=mono]').setAttribute('aria-checked', !!prefs.mono);
+  els.menu.querySelector('[data-act=wrap]').setAttribute('aria-checked', !!prefs.wrap);
+}
+
+/* ---------- actions ---------- */
+function select(id, focus = true) {
+  if (!find(id)) return;
+  rememberPos();
+  state.active = id; saveSoon(); render(focus);
+}
+function newTab(text = '') {
+  rememberPos();
+  const t = blank(); t.text = text;
+  const i = state.tabs.findIndex(x => x.id === state.active);
+  state.tabs.splice(i + 1, 0, t);
+  state.active = t.id; save(); render();
+  if (text) { const ta = editors.get(t.id); ta.setSelectionRange(text.length, text.length); }
+}
+function closeTab(id) {
+  const i = state.tabs.findIndex(t => t.id === id); if (i < 0) return;
+  rememberPos();
+  const [t] = state.tabs.splice(i, 1);
+  const wasActive = state.active === id;
+  if (!state.tabs.length) state.tabs.push(blank());
+  if (wasActive) state.active = state.tabs[Math.min(i, state.tabs.length - 1)].id;
+  editors.get(id)?.remove(); editors.delete(id);
+  save(); render();
+  if (t.text.trim()) toast(`Closed “${titleOf(t)}”`, () => {
+    if (state.tabs.length === 1 && !state.tabs[0].text && !state.tabs[0].title) state.tabs = [];
+    state.tabs.splice(Math.min(i, state.tabs.length), 0, t); state.active = t.id; save(); render();
+  });
+}
+function startRename(id) {
+  const d = els.tabs.querySelector(`.tab[data-id="${CSS.escape(id)}"]`), t = find(id); if (!d || !t) return;
+  const inp = document.createElement('input');
+  inp.value = t.title || ''; inp.placeholder = autoTitle(t); inp.maxLength = 80;
+  d.querySelector('.tname').replaceWith(inp);
+  inp.focus(); inp.select();
+  let done = false;
+  const finish = keep => {
+    if (done) return; done = true;
+    if (keep) { t.title = inp.value.trim() || null; save(); }
+    render();
+  };
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
+  });
+  inp.addEventListener('blur', () => finish(true));
+}
+// replace text through execCommand where possible, so Ctrl+Z inside the textarea can undo it
+function replaceText(ta, start, end, text) {
+  ta.focus(); ta.setSelectionRange(start, end);
+  if (!document.execCommand('insertText', false, text)) { ta.setRangeText(text, start, end, 'end'); ta.dispatchEvent(new Event('input')); }
+}
+async function copyAll() {
+  const ta = editors.get(state.active);
+  try { await navigator.clipboard.writeText(ta.value); toast('Copied the whole tab'); }
+  catch { ta.select(); document.execCommand('copy'); toast('Copied the whole tab'); }
+}
+async function pasteHere() {
+  const ta = editors.get(state.active);
+  try { const s = await navigator.clipboard.readText(); replaceText(ta, ta.selectionStart, ta.selectionEnd, s); }
+  catch { ta.focus(); toast('Paste blocked here, use Ctrl+V'); }
+}
+function clearTab() {
+  const ta = editors.get(state.active);
+  if (!ta.value) return;
+  replaceText(ta, 0, ta.value.length, '');
+  toast('Tab cleared', () => { ta.focus(); document.execCommand('undo'); });
+}
+
+function onEditorKey(e) {
+  const ta = e.currentTarget;
+  if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+    e.preventDefault();
+    const { selectionStart: s, selectionEnd: en, value: v } = ta;
+    if (s === en && !e.shiftKey) return replaceText(ta, s, en, '\t');
+    // indent / outdent the selected lines
+    const ls = v.lastIndexOf('\n', s - 1) + 1;
+    const block = v.slice(ls, en);
+    const out = e.shiftKey ? block.replace(/^(\t| {1,4})/gm, '') : block.replace(/^/gm, '\t');
+    replaceText(ta, ls, en, out);
+    ta.setSelectionRange(ls, ls + out.length);
+  }
+}
+
+/* ---------- toast ---------- */
+let toastTimer, undoFn = null;
+function toast(msg, undo) {
+  els.toastMsg.textContent = msg;
+  undoFn = undo || null;
+  els.toastUndo.hidden = !undo;
+  els.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, undo ? 6000 : 2000);
+}
+function hideToast() { els.toast.classList.remove('show'); undoFn = null; }
+els.toastUndo.addEventListener('click', () => { const f = undoFn; hideToast(); f && f(); });
+
+/* ---------- colour popover ---------- */
+els.swatches.innerHTML =
+  `<button type="button" class="swatch none" aria-label="No colour" title="No colour">${ICON.slash}</button>` +
+  Object.entries(COLORS).map(([c, name]) =>
+    `<button type="button" class="swatch" data-color="${c}" aria-label="${name}" title="${name}">${ICON.check}</button>`).join('');
+const cpop = { anchor: null, id: null };
+function openColorPop(anchor, id, x, y) {
+  if (!els.cpop.hidden && cpop.anchor === anchor && x == null) return closeColorPop();
+  els.menu.hidden = true;
+  const t = find(id);
+  Object.assign(cpop, { anchor, id });
+  els.swatches.querySelectorAll('.swatch').forEach(b => b.setAttribute('aria-pressed', (b.dataset.color || null) === t.color));
+  els.cpop.hidden = false;
+  const w = els.cpop.offsetWidth, h = els.cpop.offsetHeight, m = 8;
+  let left, top;
+  if (x != null) { left = x; top = y + 4; }
+  else { const r = anchor.getBoundingClientRect(); left = r.left; top = r.bottom + 6; if (top + h > innerHeight - m) top = r.top - h - 6; }
+  els.cpop.style.left = Math.max(m, Math.min(left, innerWidth - w - m)) + 'px';
+  els.cpop.style.top = Math.max(m, Math.min(top, innerHeight - h - m)) + 'px';
+}
+function closeColorPop(refocus = true) {
+  if (els.cpop.hidden) return;
+  els.cpop.hidden = true; cpop.anchor = null;
+  if (refocus) editors.get(state.active)?.focus();
+}
+els.swatches.addEventListener('click', e => {
+  const b = e.target.closest('.swatch'); if (!b) return;
+  const t = find(cpop.id); if (t) { t.color = b.dataset.color || null; save(); }
+  closeColorPop(); rememberPos(); render();
+});
+els.swatches.addEventListener('keydown', e => {
+  const all = [...els.swatches.children], i = all.indexOf(document.activeElement);
+  if (i < 0) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); all[(i + 1) % all.length].focus(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); all[(i - 1 + all.length) % all.length].focus(); }
+});
+els.popActs.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]')?.dataset.act; if (!a) return;
+  const id = cpop.id; closeColorPop(false);
+  if (a === 'rename') { select(id, false); startRename(id); }
+  else if (a === 'close') closeTab(id);
+});
+
+/* ---------- wiring: tabs ---------- */
+els.tabs.addEventListener('mousedown', e => {
+  const d = e.target.closest('.tab'); if (!d || e.target.closest('input')) return;
+  if (e.button === 1) { e.preventDefault(); return closeTab(d.dataset.id); }   // middle-click closes
+  if (e.button !== 0 || e.target.closest('.tclose')) return;
+  if (d.dataset.id !== state.active) { e.preventDefault(); select(d.dataset.id); }
+});
+els.tabs.addEventListener('click', e => {
+  const x = e.target.closest('.tclose'); if (x) closeTab(x.closest('.tab').dataset.id);
+});
+els.tabs.addEventListener('dblclick', e => {
+  const d = e.target.closest('.tab'); if (d && !e.target.closest('.tclose, input')) startRename(d.dataset.id);
+});
+els.tabs.addEventListener('contextmenu', e => {
+  const d = e.target.closest('.tab'); if (!d) return;
+  e.preventDefault(); openColorPop(d, d.dataset.id, e.clientX, e.clientY);
+});
+// double-click on the empty strip opens a new tab, like a browser
+els.tabs.addEventListener('dblclick', e => { if (e.target === els.tabs) newTab(); });
+els.newBtn.addEventListener('click', () => newTab());
+
+// drag tabs to reorder
+let dragId = null;
+els.tabs.addEventListener('pointerdown', e => { const d = e.target.closest('.tab'); if (d && !e.target.closest('input')) d.draggable = true; });
+els.tabs.addEventListener('dragstart', e => {
+  const d = e.target.closest('.tab'); if (!d) return;
+  dragId = d.dataset.id; e.dataTransfer.effectAllowed = 'move';
+  try { e.dataTransfer.setData('text/plain', ''); } catch {}
+  requestAnimationFrame(() => d.classList.add('dragging'));
+});
+els.tabs.addEventListener('dragover', e => {
+  if (!dragId) return;
+  e.preventDefault();
+  const d = els.tabs.querySelector(`.tab[data-id="${CSS.escape(dragId)}"]`);
+  let before = null;
+  for (const el of els.tabs.children) {
+    if (el === d) continue;
+    const r = el.getBoundingClientRect();
+    if (e.clientX < r.left + r.width / 2) { before = el; break; }
+  }
+  if (before === null) { if (els.tabs.lastElementChild !== d) els.tabs.append(d); }
+  else if (before.previousElementSibling !== d) els.tabs.insertBefore(d, before);
+});
+els.tabs.addEventListener('drop', e => { if (dragId) e.preventDefault(); });
+els.tabs.addEventListener('dragend', () => {
+  if (!dragId) return; dragId = null;
+  const order = [...els.tabs.children].map(d => d.dataset.id);
+  state.tabs.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  save(); rememberPos(); render();
+});
+
+/* ---------- wiring: status + header ---------- */
+els.colorBtn.addEventListener('click', () => openColorPop(els.colorBtn, state.active));
+els.copyBtn.addEventListener('click', copyAll);
+els.pasteBtn.addEventListener('click', pasteHere);
+els.clearBtn.addEventListener('click', clearTab);
+els.themeBtn.addEventListener('click', () => {
+  prefs.theme = { auto: 'light', light: 'dark', dark: 'auto' }[prefs.theme] || 'auto';
+  savePrefs(); applyPrefs();
+});
+els.menuBtn.addEventListener('click', () => { closeColorPop(false); els.menu.hidden = !els.menu.hidden; });
+els.menu.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]')?.dataset.act; if (!a) return;
+  els.menu.hidden = true;
+  if (a === 'mono') { prefs.mono = !prefs.mono; savePrefs(); applyPrefs(); editors.get(state.active).focus(); }
+  else if (a === 'wrap') { prefs.wrap = !prefs.wrap; savePrefs(); applyPrefs(); editors.get(state.active).focus(); }
+  else if (a === 'savetxt') saveTxt();
+  else if (a === 'export') exportJSON();
+  else if (a === 'import') els.importFile.click();
+});
+
+const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function saveTxt() {
+  const t = active();
+  const name = titleOf(t).replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').trim().slice(0, 60) || 'scratch';
+  download(`${name}.txt`, t.text.replace(/\r?\n/g, '\r\n'), 'text/plain;charset=utf-8');
+}
+function exportJSON() {
+  rememberPos();
+  download(`scratchpad-${stamp()}.json`, JSON.stringify({ app: 'scratchpad', version: 1, exported: new Date().toISOString(), ...state }, null, 2), 'application/json');
+}
+els.importFile.addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    const arr = Array.isArray(data) ? data : data.tabs;
+    if (!Array.isArray(arr)) throw new Error();
+    const have = new Set(state.tabs.map(t => t.id));
+    let n = 0;
+    for (const raw of arr) { const t = normalize(raw); if (!t || have.has(t.id)) continue; state.tabs.push(t); have.add(t.id); n++; }
+    save(); rememberPos(); render();
+    toast(n ? `Imported ${n} tab${n > 1 ? 's' : ''}` : 'Nothing new to import');
+  } catch { toast("That file doesn't look like a scratchpad export"); }
+});
+
+// drop a text file onto the page to open it in a new tab
+els.page.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+els.page.addEventListener('drop', async e => {
+  const files = [...e.dataTransfer.files]; if (!files.length) return;
+  e.preventDefault();
+  for (const f of files) {
+    if (f.size > 2e6) { toast(`${f.name} is too large`); continue; }
+    const text = await f.text();
+    newTab(text); active().title = f.name.replace(/\.[^.]+$/, '').slice(0, 80);
+  }
+  save(); render();
+});
+
+/* ---------- global ---------- */
+document.addEventListener('mousedown', e => {
+  if (!els.cpop.hidden && !els.cpop.contains(e.target) && !(cpop.anchor && cpop.anchor.contains(e.target))) closeColorPop(false);
+  if (!els.menu.hidden && !els.menu.contains(e.target) && !els.menuBtn.contains(e.target)) els.menu.hidden = true;
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (!els.cpop.hidden) { closeColorPop(); return; }
+    if (!els.menu.hidden) { els.menu.hidden = true; editors.get(state.active).focus(); return; }
+  }
+  const k = e.key.toLowerCase();
+  if (e.altKey && !e.ctrlKey && !e.metaKey) {
+    if (k === 'n') { e.preventDefault(); newTab(); }
+    else if (k === 'w') { e.preventDefault(); closeTab(state.active); }
+    else if (/^[1-9]$/.test(e.key)) { e.preventDefault(); const t = e.key === '9' ? state.tabs.at(-1) : state.tabs[+e.key - 1]; if (t) select(t.id); }
+    else if (e.key === 'PageDown' || e.key === 'PageUp') {
+      e.preventDefault();
+      const i = state.tabs.findIndex(t => t.id === state.active), n = state.tabs.length;
+      select(state.tabs[(i + (e.key === 'PageDown' ? 1 : -1) + n) % n].id);
+    }
+  } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && k === 'c') { e.preventDefault(); copyAll(); }
+  else if ((e.ctrlKey || e.metaKey) && k === 's') { e.preventDefault(); save(); toast('Saved'); }
+});
+addEventListener('resize', () => closeColorPop(false));
+const flush = () => { rememberPos(); if (dirty) save(); else try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+addEventListener('beforeunload', flush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+
+// another window of the same file changed the tabs: take over its version, but never overwrite the text being typed here
+addEventListener('storage', e => {
+  if (e.key === PKEY) { prefs = loadPrefs(); applyPrefs(); return; }
+  if (e.key !== KEY) return;
+  const incoming = load();
+  const focused = document.activeElement?.tagName === 'TEXTAREA' ? document.activeElement.dataset.id : null;
+  const mine = focused && find(focused);
+  state.tabs = incoming.tabs.map(t => (mine && t.id === mine.id) ? mine : t);
+  if (!find(state.active)) state.active = state.tabs[0].id;
+  for (const t of state.tabs) { const ta = editors.get(t.id); if (ta && t.id !== focused && ta.value !== t.text) ta.value = t.text; }
+  render(false);
+});
+
+/* ---------- window size & position (for msedge --app=..., where --window-size is often ignored) ---------- */
+const DEFAULT_WIN = { w: 720, h: 640 };
+const isAppWindow = !window.locationbar.visible || matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches;
+if (isAppWindow) {
+  let win = null;
+  try { win = JSON.parse(localStorage.getItem(WKEY)); } catch {}
+  const w = win?.w >= 320 ? Math.min(win.w, screen.availWidth) : DEFAULT_WIN.w;
+  const h = win?.h >= 320 ? Math.min(win.h, screen.availHeight) : DEFAULT_WIN.h;
+  try {
+    if (Math.abs(outerWidth - w) > 2 || Math.abs(outerHeight - h) > 2) resizeTo(w, h);
+    if (win && Number.isFinite(win.x) && Number.isFinite(win.y)) moveTo(win.x, win.y);
+  } catch {}
+  let lastPos = '';
+  const remember = () => {
+    const cur = JSON.stringify({ w: outerWidth, h: outerHeight, x: screenX, y: screenY });
+    if (cur !== lastPos) { lastPos = cur; try { localStorage.setItem(WKEY, cur); } catch {} }
+  };
+  let rt;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(remember, 400); });
+  setInterval(remember, 2000);
+  addEventListener('beforeunload', remember);
+}
+
+applyPrefs();
+render();
+})();
+</script>
+</body>
+</html>

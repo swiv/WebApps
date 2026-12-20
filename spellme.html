@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>spellme</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e06a2b'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-weight='800' font-size='30' fill='white'%3EAB%3C/text%3E%3Crect x='14' y='45' width='36' height='5' rx='2.5' fill='white' fill-opacity='.55'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f4f4f7; --surface:#fff; --surface-2:#f0f0f5; --hover:rgba(20,20,40,.055);
+  --text:#17171c; --muted:#6a6a78; --faint:#a3a3b0; --border:rgba(20,20,40,.09);
+  --accent:#2f6fe4; --accent-ink:#fff; --accent-soft:rgba(47,111,228,.11);
+  --de:#a87a00; --de-soft:rgba(232,176,20,.16);
+  --fr:#8b4fd8; --fr-soft:rgba(139,79,216,.10); --it:#16935a; --it-soft:rgba(22,147,90,.10); --es:#c8364b; --es-soft:rgba(200,54,75,.10);
+  --shadow:0 1px 2px rgba(20,20,40,.04),0 6px 20px -12px rgba(20,20,40,.18);
+  --shadow-lg:0 14px 40px -10px rgba(20,20,40,.3),0 2px 6px rgba(20,20,40,.08);
+  --mono:"Cascadia Mono","Cascadia Code","SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
+  --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+  --accent:#7aa7ff; --accent-ink:#0f0f12; --accent-soft:rgba(122,167,255,.15);
+  --de:#f2c14e; --de-soft:rgba(242,193,78,.14);
+  --fr:#b48cff; --fr-soft:rgba(180,140,255,.14); --it:#4fd18f; --it-soft:rgba(79,209,143,.13); --es:#ff7a8c; --es-soft:rgba(255,122,140,.13);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px -12px rgba(0,0,0,.6);
+  --shadow-lg:0 16px 48px -8px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
+    --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+    --accent:#7aa7ff; --accent-ink:#0f0f12; --accent-soft:rgba(122,167,255,.15);
+    --de:#f2c14e; --de-soft:rgba(242,193,78,.14);
+    --fr:#b48cff; --fr-soft:rgba(180,140,255,.14); --it:#4fd18f; --it-soft:rgba(79,209,143,.13); --es:#ff7a8c; --es-soft:rgba(255,122,140,.13);
+  --fr:#b48cff; --fr-soft:rgba(180,140,255,.14); --it:#4fd18f; --it-soft:rgba(79,209,143,.13); --es:#ff7a8c; --es-soft:rgba(255,122,140,.13);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px -12px rgba(0,0,0,.6);
+    --shadow-lg:0 16px 48px -8px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);
+    color-scheme:dark;
+  }
+}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:14.5px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit}
+svg{display:block}
+::-webkit-scrollbar{width:12px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:var(--faint)}
+[hidden]{display:none!important}
+
+.app{max-width:680px;margin:0 auto;padding:26px 18px 60px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+h1{margin:0;font:650 28px/1.1 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em}
+.sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.actions{display:flex;align-items:center;gap:2px;position:relative}
+.icon-btn{width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s;flex:none}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn.sm{width:28px;height:28px;border-radius:8px}
+.icon-btn.sm svg{width:15px;height:15px}
+
+/* Options */
+.opts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:12px}
+.opt{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.seg{display:inline-grid;grid-auto-flow:column;gap:2px;padding:3px;background:var(--surface-2);border-radius:10px}
+.seg button{height:26px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.toggle{height:32px;padding:0 11px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer}
+.toggle:hover{color:var(--text)}
+.toggle[aria-pressed=true]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:var(--accent-soft)}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:5px}
+.tag.en{color:var(--accent);background:var(--accent-soft)}
+.tag.de{color:var(--de);background:var(--de-soft)}
+.tag.fr{color:var(--fr);background:var(--fr-soft)}
+.tag.it{color:var(--it);background:var(--it-soft)}
+.tag.es{color:var(--es);background:var(--es-soft)}
+.langs{display:flex;gap:4px}
+.lang{height:30px;min-width:40px;padding:0 9px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--faint);font-size:12px;font-weight:700;letter-spacing:.05em;cursor:pointer}
+.lang:hover{color:var(--text)}
+.lang[aria-pressed=true]{color:var(--c);background:var(--cs);border-color:color-mix(in srgb,var(--c) 40%,transparent)}
+.lang[data-l=en]{--c:var(--accent);--cs:var(--accent-soft)} .lang[data-l=de]{--c:var(--de);--cs:var(--de-soft)} .lang[data-l=fr]{--c:var(--fr);--cs:var(--fr-soft)} .lang[data-l=it]{--c:var(--it);--cs:var(--it-soft)} .lang[data-l=es]{--c:var(--es);--cs:var(--es-soft)}
+.opts .sp{flex:1}
+.lang.fixed{cursor:default}
+#gridBtn{margin-right:2px}
+.opts.lists{margin-top:-4px}
+.lbl-sm{font-size:12px;color:var(--faint)}
+
+/* Composer */
+.composer{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:4px 6px 4px 14px;display:flex;align-items:center;gap:6px;transition:border-color .15s,box-shadow .15s}
+.composer:focus-within{border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 0 0 4px var(--accent-soft),var(--shadow)}
+#input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:17px/1.5 var(--mono);color:var(--text);padding:9px 0}
+#input::placeholder{color:var(--faint);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:15px}
+.hint{margin:6px 4px 0;font-size:12px;color:var(--faint);min-height:18px}
+
+/* Recent */
+.recent{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:6px 0 4px}
+.recent .lbl{font-size:11.5px;color:var(--faint);margin-right:2px}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 9px;border:0;border-radius:999px;background:var(--surface-2);color:var(--muted);font:12px var(--mono);cursor:pointer;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.chip:hover{color:var(--text);filter:brightness(.97)}
+:root[data-theme=dark] .chip:hover{filter:brightness(1.2)}
+
+/* Result lines */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);margin-top:14px;overflow:hidden;animation:enter .2s ease-out}
+.line{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:10px;padding:11px 14px}
+.line + .line{border-top:1px solid var(--border)}
+.line .tag{margin-top:3px}
+.line .txt{font:15px/1.55 var(--mono);overflow-wrap:anywhere;min-width:0}
+.line .txt .pass{color:var(--text)}
+
+/* Letter by letter */
+.grid-head{display:flex;justify-content:space-between;align-items:baseline;padding:11px 14px 4px}
+.grid-head h2{margin:0;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.letters{display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px 14px}
+.cell{min-width:74px;padding:6px 9px 7px;border-radius:10px;background:var(--surface-2);text-align:center;cursor:default}
+.cell .ch{font:700 20px/1.15 var(--mono)}
+.cell .w{font-size:12.5px;line-height:1.3;white-space:nowrap}
+.cell .w.en{color:var(--accent)}
+.cell .w.de{color:var(--de)}
+.cell .w.fr{color:var(--fr)}
+.cell .w.it{color:var(--it)}
+.cell .w.es{color:var(--es)}
+.cell.pass{background:transparent;border:1px dashed var(--border);min-width:40px}
+.cell.pass .ch{color:var(--text)}
+.cell.space{min-width:14px;background:transparent;padding:0}
+.cell.cur{outline:2px solid var(--accent);outline-offset:1px}
+
+/* Reference card */
+.overlay{position:fixed;inset:0;z-index:40;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(3px);display:flex;justify-content:center;align-items:flex-start;padding:18px;animation:fade .15s}
+.overlay .sheet{width:100%;max-width:560px;max-height:100%;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-lg);padding-bottom:10px}
+.overlay .head{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 4px 14px}
+.overlay .head h2{margin:0;font-size:15px;font-weight:650}
+.ref{width:100%;border-collapse:collapse;font-size:13.5px}
+.ref th{font-size:11.5px;color:var(--muted);text-align:left;padding:4px 10px 6px;font-weight:600}
+.ref td{padding:3px 10px}
+.ref td:first-child,.ref th:first-child{padding-left:16px;font:700 14px var(--mono);width:52px}
+.ref td.en{color:var(--accent)}
+.ref td.de{color:var(--de)}
+.ref td.fr{color:var(--fr)}
+.ref td.it{color:var(--it)}
+.ref td.es{color:var(--es)}
+.ref tr:hover td{background:var(--hover)}
+.ref .note{padding:8px 16px 0;font-size:12px;color:var(--muted)}
+
+/* Menu, toast */
+.menu{position:absolute;top:40px;right:0;min-width:230px;padding:5px;z-index:50;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);animation:popin .14s ease-out}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:8px;font-size:13.5px;cursor:pointer}
+.menu button svg{width:16px;height:16px;color:var(--muted)}
+.menu button:hover{background:var(--hover)}
+.menu button.danger,.menu button.danger svg{color:#d64545}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,12px);opacity:0;visibility:hidden;padding:8px 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);font-size:13px;transition:opacity .18s,transform .18s,visibility .18s;z-index:60;white-space:nowrap}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+@keyframes enter{from{opacity:0;transform:translateY(-4px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes popin{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>spellme</h1>
+      <p class="sub">Spell text out loud with spelling alphabets</p>
+    </div>
+    <div class="actions">
+      <button class="icon-btn" id="refBtn" type="button" title="Spelling alphabet reference card (F1)"></button>
+      <button class="icon-btn" id="themeBtn" type="button"></button>
+      <button class="icon-btn" id="menuBtn" type="button" title="More" aria-haspopup="menu"></button>
+      <div class="menu" id="menu" role="menu" hidden>
+        <button type="button" data-act="history" role="menuitem" id="histItem"><span data-icon="clock"></span><span id="histLbl">Keep a recent list</span></button>
+        <button type="button" data-act="clear" class="danger" role="menuitem" id="clearItem"><span data-icon="trash"></span>Clear recent</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="opts">
+    <div class="langs" id="langs" title="Languages to spell in" style="flex:1;flex-wrap:wrap">
+      <button type="button" class="lang fixed" data-l="en" title="NATO is always shown">EN</button>
+      <button type="button" class="lang" data-l="de" title="German">DE</button>
+      <button type="button" class="lang" data-l="fr" title="French">FR</button>
+      <button type="button" class="lang" data-l="it" title="Italian">IT</button>
+      <button type="button" class="lang" data-l="es" title="Spanish">ES</button>
+      <span class="sp"></span>
+      <button type="button" class="toggle" id="gridBtn" title="Show each character with its words, one cell per letter">Letter by letter</button>
+      <button type="button" class="toggle" id="caseBtn" title="Lower-case letters give lower-case words, capitals give CAPITALS (as natospell does)">Match case</button>
+    </div>
+  </div>
+
+  <form class="composer" id="composer" autocomplete="off">
+    <input id="input" type="text" spellcheck="false" autocapitalize="off" placeholder="Text to spell, e.g. a name or a licence key" aria-label="Text to spell">
+    <button type="button" class="icon-btn sm" id="clearBtn" title="Clear (Esc)" hidden></button>
+  </form>
+  <div class="hint" id="hint"><kbd></kbd></div>
+  <div class="recent" id="recent" hidden></div>
+
+  <div id="results"></div>
+</div>
+
+<div class="overlay" id="ref" hidden>
+  <div class="sheet" role="dialog" aria-label="Spelling alphabet reference">
+    <div class="head"><h2>Spelling alphabets</h2><button class="icon-btn" id="refClose" type="button" title="Close (Esc)"></button></div>
+    <div id="refBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* spell-engine.js - spelling alphabets for spellme.html
+ * Default lists and output format follow the natospell Perl script (by Bertold Bez):
+ * a lower-case letter gives a lower-case word, an upper-case letter an UPPER-CASE word,
+ * anything else is passed through, and runs of spaces become one.
+ */
+const NS = (() => {
+'use strict';
+
+const list = s => Object.fromEntries(s.trim().split(/\s*\n\s*/).map(l => { const i = l.indexOf(' '); return [l.slice(0, i), l.slice(i + 1).trim()]; }));
+
+const ALPHABETS = {
+  natospell: {
+    name: 'natospell', lang: 'en', title: 'NATO as in natospell',
+    map: list(`
+      A Alpha
+      B Bravo
+      C Charlie
+      D Delta
+      E Echo
+      F Foxtrott
+      G Golf
+      H Hotel
+      I India
+      J Juliet
+      K Kilo
+      L Lima
+      M Mike
+      N November
+      O Oscar
+      P Papa
+      Q Quebec
+      R Romeo
+      S Sierra
+      T Tango
+      U Uniform
+      V Victor
+      W Whiskey
+      X Xray
+      Y Yankee
+      Z Zulu`),
+  },
+  icao: {
+    name: 'ICAO', lang: 'en', title: 'Official ICAO / NATO spelling (Alfa, Juliett, X-ray)',
+    map: list(`
+      A Alfa
+      B Bravo
+      C Charlie
+      D Delta
+      E Echo
+      F Foxtrot
+      G Golf
+      H Hotel
+      I India
+      J Juliett
+      K Kilo
+      L Lima
+      M Mike
+      N November
+      O Oscar
+      P Papa
+      Q Quebec
+      R Romeo
+      S Sierra
+      T Tango
+      U Uniform
+      V Victor
+      W Whiskey
+      X X-ray
+      Y Yankee
+      Z Zulu`),
+  },
+  de_natospell: {
+    name: 'natospell', lang: 'de', title: 'German as in natospell (Caesar, Siegfried)',
+    map: list(`
+      A Anton
+      B Berta
+      C Caesar
+      D Dora
+      E Emil
+      F Friedrich
+      G Gustav
+      H Heinrich
+      I Ida
+      J Julius
+      K Kaufmann
+      L Ludwig
+      M Martha
+      N Nordpol
+      O Otto
+      P Paula
+      Q Quelle
+      R Richard
+      S Siegfried
+      T Theodor
+      U Ulrich
+      V Viktor
+      W Wilhelm
+      X Xanthippe
+      Y Ypsilon
+      Z Zacharias`),
+  },
+  din1983: {
+    name: 'DIN 1983', lang: 'de', title: 'DIN 5009:1983 (Anton, Berta, Cäsar … with Ä Ö Ü ß Ch Sch)',
+    map: list(`
+      A Anton
+      Ä Ärger
+      B Berta
+      C Cäsar
+      CH Charlotte
+      D Dora
+      E Emil
+      F Friedrich
+      G Gustav
+      H Heinrich
+      I Ida
+      J Julius
+      K Kaufmann
+      L Ludwig
+      M Martha
+      N Nordpol
+      O Otto
+      Ö Ökonom
+      P Paula
+      Q Quelle
+      R Richard
+      S Samuel
+      SCH Schule
+      ß Eszett
+      T Theodor
+      U Ulrich
+      Ü Übermut
+      V Viktor
+      W Wilhelm
+      X Xanthippe
+      Y Ypsilon
+      Z Zacharias`),
+  },
+  din2022: {
+    name: 'DIN 2022', lang: 'de', title: 'DIN 5009:2022, city names (Aachen, Berlin, Chemnitz …)',
+    map: list(`
+      A Aachen
+      Ä Umlaut Aachen
+      B Berlin
+      C Chemnitz
+      D Düsseldorf
+      E Essen
+      F Frankfurt
+      G Goslar
+      H Hamburg
+      I Ingelheim
+      J Jena
+      K Köln
+      L Leipzig
+      M München
+      N Nürnberg
+      O Offenbach
+      Ö Umlaut Offenbach
+      P Potsdam
+      Q Quickborn
+      R Rostock
+      S Salzwedel
+      ß Eszett
+      T Tübingen
+      U Unna
+      Ü Umlaut Unna
+      V Völklingen
+      W Wuppertal
+      X Xanten
+      Y Ypsilon
+      Z Zwickau`),
+  },
+  fr: {
+    name: 'Français', lang: 'fr', title: 'French telephone alphabet (Anatole, Berthe, Célestin …)',
+    map: list(`
+      A Anatole
+      B Berthe
+      C Célestin
+      D Désiré
+      E Eugène
+      É Émile
+      F François
+      G Gaston
+      H Henri
+      I Irma
+      J Joseph
+      K Kléber
+      L Louis
+      M Marcel
+      N Nicolas
+      O Oscar
+      P Pierre
+      Q Quintal
+      R Raoul
+      S Suzanne
+      T Thérèse
+      U Ursule
+      V Victor
+      W William
+      X Xavier
+      Y Yvonne
+      Z Zoé`),
+  },
+  it: {
+    name: 'Italiano', lang: 'it', title: 'Italian telephone alphabet, mostly city names (Ancona, Bologna, Como …)',
+    map: list(`
+      A Ancona
+      B Bologna
+      C Como
+      D Domodossola
+      E Empoli
+      F Firenze
+      G Genova
+      H Hotel
+      I Imola
+      J Jolly
+      K Kappa
+      L Livorno
+      M Milano
+      N Napoli
+      O Otranto
+      P Palermo
+      Q Quarto
+      R Roma
+      S Savona
+      T Torino
+      U Udine
+      V Venezia
+      W Washington
+      X Ics
+      Y York
+      Z Zara`),
+  },
+  es: {
+    name: 'Español', lang: 'es', title: 'Spanish spelling alphabet (Antonio, Barcelona, Carmen …)',
+    map: list(`
+      A Antonio
+      B Barcelona
+      C Carmen
+      D Dolores
+      E Enrique
+      F Francia
+      G Gerona
+      H Historia
+      I Inés
+      J José
+      K Kilo
+      L Lorenzo
+      M Madrid
+      N Navarra
+      Ñ Ñoño
+      O Oviedo
+      P París
+      Q Querido
+      R Ramón
+      S Sábado
+      T Tarragona
+      U Ulises
+      V Valencia
+      W Washington
+      X Xiquena
+      Y Yegua
+      Z Zaragoza`),
+  },
+};
+
+const isLower = ch => ch !== ch.toUpperCase() && ch === ch.toLowerCase();
+const isUpper = ch => ch !== ch.toLowerCase() && ch === ch.toUpperCase();
+const keyOf = s => (s === 'ß' || s === 'ẞ' ? 'ß' : s.toUpperCase());
+
+/* Split text into tokens: { text, word } where word is null for characters that are passed through.
+   caseMode 'match' (natospell: lower -> lower, UPPER -> UPPER) or 'plain' (words as written in the list). */
+function spell(text, alphabetId, caseMode = 'match') {
+  const a = ALPHABETS[alphabetId];
+  const keys = Object.keys(a.map).filter(k => k.length > 1).sort((x, y) => y.length - x.length);  /* SCH before CH */
+  const out = [];
+  const chars = [...text];
+  for (let i = 0; i < chars.length;) {
+    let key = null, len = 1;
+    for (const k of keys) {
+      const seg = chars.slice(i, i + k.length).join('');
+      if (seg.length === k.length && seg.toUpperCase() === k) { key = k; len = k.length; break; }
+    }
+    const src = chars.slice(i, i + len).join('');
+    if (!key) { const k1 = keyOf(chars[i]); if (Object.hasOwn(a.map, k1)) key = k1; }
+    if (key) {
+      let w = a.map[key];
+      if (caseMode === 'match') {
+        const first = src[0];
+        if (isLower(first) || first === 'ß') w = w.toLowerCase();
+        else if (isUpper(first) || first === 'ẞ') w = w.toUpperCase();
+      }
+      out.push({ text: src, word: w });
+    } else out.push({ text: src, word: null });
+    i += len;
+  }
+  return out;
+}
+
+/* One line as natospell prints it (without the leading "->") */
+function line(tokens) {
+  return tokens.map(t => ' ' + (t.word ?? t.text)).join('').replace(/ +/g, ' ');
+}
+
+return { ALPHABETS, spell, line };
+})();
+
+if (typeof module !== 'undefined') module.exports = NS;
+</script>
+<script>
+(() => {
+'use strict';
+const RKEY = 'spellme-app.v1.recent';
+const PKEY = 'spellme-app.v1.prefs';
+const IKEY = 'spellme-app.v1.input';
+
+const sv = (p, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  trash: sv('<path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7M9.5 7V4.5h5V7"/>'),
+  sun: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>'),
+  moon: sv('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+  auto: sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>'),
+  more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>',
+  copy: sv('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/>'),
+  clock: sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+  table: sv('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/>'),
+  x: sv('<path d="M7 7l10 10M17 7L7 17"/>', 2.2),
+};
+document.querySelectorAll('[data-icon]').forEach(el => el.outerHTML = ICON[el.dataset.icon]);
+
+const $ = s => document.querySelector(s);
+const els = {
+  form: $('#composer'), input: $('#input'), clearBtn: $('#clearBtn'), hint: $('#hint'), recent: $('#recent'), results: $('#results'),
+  langs: $('#langs'), caseBtn: $('#caseBtn'), gridBtn: $('#gridBtn'), histItem: $('#histItem'), histLbl: $('#histLbl'), clearItem: $('#clearItem'),
+  refBtn: $('#refBtn'), ref: $('#ref'), refClose: $('#refClose'), refBody: $('#refBody'),
+  themeBtn: $('#themeBtn'), menuBtn: $('#menuBtn'), menu: $('#menu'), toast: $('#toast'),
+};
+els.menuBtn.innerHTML = ICON.more;
+els.refBtn.innerHTML = ICON.table;
+els.refClose.innerHTML = ICON.x;
+els.clearBtn.innerHTML = ICON.x;
+
+function loadJSON(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }
+const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let recent = [];
+let prefs = { theme: 'auto', caseMode: 'match', langs: ['en', 'de'], history: false, grid: false, ...loadJSON(PKEY, {}) };
+const LANGS = ['en', 'de', 'fr', 'it', 'es'];
+const alphabetOf = l => (l === 'en' ? 'icao' : l === 'de' ? 'din1983' : l);   /* ICAO and DIN 5009:1983 */
+if (!prefs.langs.includes('en')) prefs.langs = ['en', ...prefs.langs];   /* NATO is always on */
+const activeLangs = () => LANGS.filter(l => prefs.langs.includes(l));
+const savePrefs = () => saveJSON(PKEY, prefs);
+const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+let cur = { lists: [], text: '' };
+
+/* ---------- rendering ---------- */
+function lineNode(tokens) {
+  const span = h('span', 'txt');
+  let first = true;
+  for (const t of tokens) {
+    if (t.word === null && /^\s+$/.test(t.text)) continue;     /* spaces collapse, as in natospell */
+    if (!first) span.append(' ');
+    first = false;
+    if (t.word === null) span.append(h('span', 'pass', t.text)); else span.append(t.word);
+  }
+  return span;
+}
+
+function render() {
+  const text = els.input.value;
+  els.clearBtn.hidden = !text;
+  cur = { text, lists: activeLangs().map(l => ({ lang: l, tokens: NS.spell(text, alphabetOf(l), prefs.caseMode) })) };
+  els.results.replaceChildren();
+  els.hint.textContent = text.trim() && prefs.history ? 'Enter keeps the text in the recent list' : '';
+  if (!text.trim()) return;
+  
+  const c = h('section', 'card');
+  for (const { lang, tokens } of cur.lists) {
+    const ln = h('div', 'line');
+    const tag = h('span', 'tag ' + lang, lang.toUpperCase());
+    tag.title = NS.ALPHABETS[alphabetOf(lang)].title;
+    ln.append(tag, lineNode(tokens));
+    c.append(ln);
+  }
+  els.results.append(c);
+
+  /* letter by letter (optional) */
+  if (!prefs.grid) return;
+  const g = h('section', 'card');
+  const head = h('div', 'grid-head');
+  head.append(h('h2', '', 'Letter by letter'));
+  g.append(head);
+  const box = h('div', 'letters');
+  for (const cl of cellsFor(cur.lists)) {
+    if (cl.space) { box.append(h('div', 'cell space')); continue; }
+    const known = cl.words.some(w => w.word !== null);
+    const d = h('div', 'cell' + (known ? '' : ' pass'));
+    d.append(h('div', 'ch', cl.text));
+    if (known) for (const w of cl.words) d.append(h('div', 'w ' + w.lang, w.word ?? '—'));
+    box.append(d);
+  }
+  g.append(box);
+  els.results.append(g);
+}
+
+/* One display cell per spelled unit. A digraph (Ch, Sch in DIN 1983) spans several letters of the
+   other alphabets; the segmentation with the fewest tokens is used and the other words are joined. */
+function cellsFor(lists) {
+  const withPos = lists.map(({ lang, tokens }) => {
+    let pos = 0;
+    return { lang, toks: tokens.map(t => { const n = [...t.text].length, r = { ...t, s: pos, e: pos + n }; pos += n; return r; }) };
+  });
+  const base = withPos.reduce((a, b) => (b.toks.length < a.toks.length ? b : a));
+  return base.toks.map(bt => {
+    if (bt.word === null && /^\s+$/.test(bt.text)) return { space: true };
+    return {
+      text: bt.text,
+      words: withPos.map(({ lang, toks }) => {
+        const inside = toks.filter(t => t.s >= bt.s && t.s < bt.e);
+        const any = inside.some(t => t.word !== null);
+        return { lang, word: any ? inside.map(t => t.word ?? t.text).join(' ') : null };
+      }),
+    };
+  });
+}
+
+function renderOpts() {
+  els.langs.querySelectorAll('button').forEach(b => {
+    b.setAttribute('aria-pressed', prefs.langs.includes(b.dataset.l));
+    if (b.dataset.l !== 'en') b.title = (prefs.langs.includes(b.dataset.l) ? 'Remove ' : 'Add ') + ({ de: 'German', fr: 'French', it: 'Italian', es: 'Spanish' })[b.dataset.l];
+  });
+  els.histLbl.textContent = prefs.history ? 'Keep a recent list: on' : 'Keep a recent list: off';
+  els.histItem.title = prefs.history ? 'Texts kept with Enter are saved in this browser' : 'Nothing you type is saved (recommended for passwords)';
+  els.clearItem.hidden = !prefs.history;
+  els.caseBtn.setAttribute('aria-pressed', prefs.caseMode === 'match');
+  els.gridBtn.setAttribute('aria-pressed', !!prefs.grid);
+}
+
+function renderRecent() {
+  els.recent.hidden = recent.length === 0;
+  els.recent.replaceChildren(h('span', 'lbl', 'Recent'), ...recent.map(s => { const b = h('button', 'chip', s); b.type = 'button'; b.title = s; b.dataset.go = s; return b; }));
+}
+
+function renderRef() {
+  const A = NS.ALPHABETS;
+  const ids = activeLangs().map(alphabetOf);
+  if (!ids.length) { els.refBody.replaceChildren(h('p', 'note', 'Switch on at least one language.')); return; }
+  const keys = [];
+  for (const id of ids) for (const k of Object.keys(A[id].map)) if (!keys.includes(k)) keys.push(k);
+  const order = k => ({ 'Ä': 'A1', 'É': 'E1', 'Ñ': 'N1', 'Ö': 'O1', 'Ü': 'U1', 'ß': 'S2', 'CH': 'C1', 'SCH': 'S1' }[k] || k);
+  keys.sort((a, b) => order(a).localeCompare(order(b)));
+  const t = h('table', 'ref');
+  const hr = h('tr');
+  hr.append(h('th', '', ''));
+  for (const id of ids) {
+    const th = h('th');
+    th.append(h('span', 'tag ' + A[id].lang, A[id].lang.toUpperCase()));
+    th.append(' ' + (A[id].lang === 'en' ? 'ICAO' : A[id].lang === 'de' ? 'DIN 5009' : A[id].name));
+    th.title = A[id].title;
+    hr.append(th);
+  }
+  const thead = h('thead'); thead.append(hr); t.append(thead);
+  const tb = h('tbody');
+  for (const k of keys) {
+    const tr = h('tr');
+    tr.append(h('td', '', k === 'CH' ? 'Ch' : k === 'SCH' ? 'Sch' : k));
+    for (const id of ids) tr.append(h('td', A[id].lang, A[id].map[k] ?? ''));
+    tb.append(tr);
+  }
+  t.append(tb);
+  const note = h('p', 'note', 'Shows the languages switched on in the main window. Characters without a word (digits, punctuation, and letters a list has no word for) are passed through unchanged, as natospell does.');
+  els.refBody.replaceChildren(t, note);
+}
+
+function applyTheme() {
+  const r = document.documentElement;
+  if (prefs.theme === 'auto') delete r.dataset.theme; else r.dataset.theme = prefs.theme;
+  els.themeBtn.innerHTML = ICON[prefs.theme === 'auto' ? 'auto' : prefs.theme === 'light' ? 'sun' : 'moon'];
+  els.themeBtn.title = `Theme: ${prefs.theme === 'auto' ? 'follow system' : prefs.theme} (click to change)`;
+}
+
+/* ---------- actions ---------- */
+function setInput(s) { els.input.value = s; els.input.focus(); render(); }
+function remember() {
+  const s = els.input.value.trim();
+  if (!s || !prefs.history) return;
+  recent = [s, ...recent.filter(x => x !== s)].slice(0, 8);
+  saveJSON(RKEY, recent);
+  renderRecent();
+}
+let toastTimer;
+function toast(msg) {
+  els.toast.textContent = msg;
+  els.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => els.toast.classList.remove('show'), 1600);
+}
+function openRef() { renderRef(); els.menu.hidden = true; els.ref.hidden = false; els.refClose.focus(); }
+function closeRef() { els.ref.hidden = true; els.input.focus(); }
+
+/* ---------- wiring ---------- */
+els.form.addEventListener('submit', e => { e.preventDefault(); remember(); });
+els.input.addEventListener('input', render);
+els.input.addEventListener('keydown', e => { if (e.key === 'Escape' && els.ref.hidden && els.menu.hidden) { e.preventDefault(); setInput(''); } });
+els.clearBtn.addEventListener('click', () => setInput(''));
+els.recent.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) setInput(b.dataset.go); });
+els.langs.addEventListener('click', e => {
+  const b = e.target.closest('[data-l]'); if (!b) return;
+  const l = b.dataset.l;
+  if (l === 'en') return;                 /* NATO cannot be switched off */
+  prefs.langs = prefs.langs.includes(l) ? prefs.langs.filter(x => x !== l) : [...prefs.langs, l];
+  savePrefs(); renderOpts(); render();
+});
+els.gridBtn.addEventListener('click', () => { prefs.grid = !prefs.grid; savePrefs(); renderOpts(); render(); });
+els.caseBtn.addEventListener('click', () => { prefs.caseMode = prefs.caseMode === 'match' ? 'plain' : 'match'; savePrefs(); renderOpts(); render(); });
+els.refBtn.addEventListener('click', () => (els.ref.hidden ? openRef() : closeRef()));
+els.refClose.addEventListener('click', closeRef);
+els.ref.addEventListener('mousedown', e => { if (e.target === els.ref) closeRef(); });
+els.themeBtn.addEventListener('click', () => {
+  prefs.theme = { auto: 'light', light: 'dark', dark: 'auto' }[prefs.theme] || 'auto';
+  savePrefs(); applyTheme();
+});
+els.menuBtn.addEventListener('click', () => { els.menu.hidden = !els.menu.hidden; });
+els.menu.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]')?.dataset.act; if (!a) return;
+  els.menu.hidden = true;
+  if (a === 'history') {
+    prefs.history = !prefs.history;
+    if (!prefs.history) { recent = []; try { localStorage.removeItem(RKEY); } catch {} renderRecent(); }
+    savePrefs(); renderOpts(); render();
+    toast(prefs.history ? 'Recent list on: texts kept with Enter are saved' : 'Recent list off and cleared');
+  }
+  else if (a === 'clear') { recent = []; try { localStorage.removeItem(RKEY); } catch {} renderRecent(); }
+});
+document.addEventListener('mousedown', e => {
+  if (!els.menu.hidden && !els.menu.contains(e.target) && !els.menuBtn.contains(e.target)) els.menu.hidden = true;
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'F1') { e.preventDefault(); els.ref.hidden ? openRef() : closeRef(); return; }
+  if (e.key === 'Escape') {
+    if (!els.ref.hidden) { closeRef(); return; }
+    if (!els.menu.hidden) { els.menu.hidden = true; return; }
+  }
+  if (document.activeElement !== els.input && els.ref.hidden && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) els.input.focus();
+});
+addEventListener('storage', e => {
+  if (e.key === RKEY) { recent = prefs.history ? loadJSON(RKEY, []) : []; renderRecent(); }
+  else if (e.key === PKEY) { prefs = { ...prefs, ...loadJSON(PKEY, {}) }; applyTheme(); renderOpts(); render(); }
+});
+
+/* ---------- window size & position (for msedge --app=..., where --window-size is often ignored) ---------- */
+const WKEY = 'spellme-app.v1.window';
+const DEFAULT_WIN = { w: 660, h: 640 };
+const isAppWindow = !window.locationbar.visible || matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches;
+if (isAppWindow) {
+  let win = null;
+  try { win = JSON.parse(localStorage.getItem(WKEY)); } catch {}
+  const w = win?.w >= 320 ? Math.min(win.w, screen.availWidth) : DEFAULT_WIN.w;
+  const hh = win?.h >= 320 ? Math.min(win.h, screen.availHeight) : DEFAULT_WIN.h;
+  try {
+    if (Math.abs(outerWidth - w) > 2 || Math.abs(outerHeight - hh) > 2) resizeTo(w, hh);
+    if (win && Number.isFinite(win.x) && Number.isFinite(win.y)) moveTo(win.x, win.y);
+  } catch {}
+  let lastPos = '';
+  const rememberWin = () => {
+    const c = JSON.stringify({ w: outerWidth, h: outerHeight, x: screenX, y: screenY });
+    if (c !== lastPos) { lastPos = c; try { localStorage.setItem(WKEY, c); } catch {} }
+  };
+  let rt;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(rememberWin, 400); });
+  setInterval(rememberWin, 2000);
+  addEventListener('beforeunload', rememberWin);
+}
+
+applyTheme();
+renderOpts();
+renderRecent();
+renderRef();
+/* nothing typed is kept unless the recent list is switched on; remove anything an earlier version stored */
+try { localStorage.removeItem(IKEY); } catch {}
+if (prefs.history) recent = loadJSON(RKEY, []); else { try { localStorage.removeItem(RKEY); } catch {} }
+renderRecent();
+render();
+els.input.focus();
+})();
+</script>
+</body>
+</html>

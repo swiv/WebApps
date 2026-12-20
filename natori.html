@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>natori</title>
+<link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316213a'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23f3ecd8'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f4f4f7; --surface:#fff; --surface-2:#f0f0f5; --hover:rgba(20,20,40,.055);
+  --text:#17171c; --muted:#6a6a78; --faint:#a3a3b0; --border:rgba(20,20,40,.09);
+  --accent:#4b5bd6; --accent-soft:rgba(75,91,214,.11);
+  --sky:#141c30; --sky-2:#0b1020; --moon:#f3ecd8; --moon-dark:#2b3247;
+  --shadow:0 1px 2px rgba(20,20,40,.04),0 6px 20px -12px rgba(20,20,40,.18);
+  --shadow-lg:0 14px 40px -10px rgba(20,20,40,.3),0 2px 6px rgba(20,20,40,.08);
+  --mono:"Cascadia Mono","Cascadia Code","SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
+  --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+  --accent:#9aa6ff; --accent-soft:rgba(154,166,255,.14);
+  --sky:#10162a; --sky-2:#080b16;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px -12px rgba(0,0,0,.6);
+  --shadow-lg:0 16px 48px -8px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
+    --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+    --accent:#9aa6ff; --accent-soft:rgba(154,166,255,.14);
+    --sky:#10162a; --sky-2:#080b16;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px -12px rgba(0,0,0,.6);
+    --shadow-lg:0 16px 48px -8px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);
+    color-scheme:dark;
+  }
+}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:14.5px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+svg{display:block}
+[hidden]{display:none!important}
+::-webkit-scrollbar{width:12px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;border:3px solid var(--bg)}
+
+.app{max-width:520px;margin:0 auto;padding:24px 18px 40px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+h1{margin:0;font:650 28px/1.1 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em}
+.sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.actions{display:flex;align-items:center;gap:2px;position:relative}
+.icon-btn{width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s;flex:none}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.icon-btn svg{width:18px;height:18px}
+
+/* Sky card */
+.sky{position:relative;border-radius:18px;background:radial-gradient(ellipse at 50% 35%,var(--sky) 0%,var(--sky-2) 100%);box-shadow:var(--shadow);padding:22px 18px 18px;color:#e9ecf6;overflow:hidden}
+.seg{position:absolute;top:12px;right:12px;display:inline-grid;grid-auto-flow:column;gap:2px;padding:3px;background:rgba(255,255,255,.08);border-radius:10px;z-index:2}
+.seg button{height:24px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:rgba(233,236,246,.65);font-size:12px;font-weight:600;cursor:pointer}
+.seg button:hover{color:#fff}
+.seg button[aria-pressed=true]{background:rgba(255,255,255,.16);color:#fff}
+.stars{position:absolute;inset:0;pointer-events:none;opacity:.55}
+#moonSvg{width:210px;height:210px;margin:14px auto 6px;filter:drop-shadow(0 0 28px rgba(243,236,216,.18))}
+pre.ascii{margin:22px auto 4px;width:max-content;max-width:100%;overflow-x:auto;font:12.5px/1.06 var(--mono);color:#f3ecd8;text-shadow:0 0 8px rgba(243,236,216,.35)}
+.phase{text-align:center;margin-top:10px}
+.phase .name{font:650 22px/1.2 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.01em}
+.phase .meta{margin-top:3px;font-size:13px;color:rgba(233,236,246,.7)}
+.phase .meta b{color:#fff;font-weight:600}
+.ascii-note{text-align:center;font-size:11.5px;color:rgba(233,236,246,.55);margin-top:6px}
+
+/* Day stepper */
+.stepper{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 4px}
+.stepper button{border:1px solid var(--border);background:var(--surface);color:var(--muted);height:32px;border-radius:999px;padding:0 10px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600}
+.stepper button:hover{color:var(--text)}
+.stepper button svg{width:15px;height:15px}
+.stepper .day{min-width:190px;text-align:center;font-size:13.5px;font-weight:600}
+.stepper .day small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+#todayBtn{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:var(--accent-soft)}
+
+/* Phases list */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);margin-top:14px;overflow:hidden}
+.card h2{margin:0;padding:11px 14px 6px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.ph-row{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:12px;padding:7px 14px;cursor:pointer}
+.ph-row:hover{background:var(--hover)}
+.ph-row:last-child{padding-bottom:11px}
+.ph-row svg{width:26px;height:26px}
+.ph-row .n{font-weight:600;font-size:14px}
+.ph-row .d{font-size:12.5px;color:var(--muted)}
+.ph-row .in{font-size:12.5px;color:var(--muted);text-align:right;white-space:nowrap}
+
+/* Menu, toast */
+.menu{position:absolute;top:40px;right:0;min-width:240px;padding:5px;z-index:50;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);animation:popin .14s ease-out}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:8px;font-size:13.5px;cursor:pointer}
+.menu button svg{width:16px;height:16px;color:var(--muted)}
+.menu button:hover{background:var(--hover)}
+@keyframes popin{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>natori</h1>
+      <p class="sub">Phase of the moon · after the IOCCC 2000 entry</p>
+    </div>
+    <div class="actions">
+      <button class="icon-btn" id="themeBtn" type="button"></button>
+      <button class="icon-btn" id="menuBtn" type="button" title="More" aria-haspopup="menu"></button>
+      <div class="menu" id="menu" role="menu" hidden>
+        <button type="button" data-act="hemi" role="menuitem"><span data-icon="globe"></span><span id="hemiLbl"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="sky" id="sky">
+    <svg class="stars" id="stars" aria-hidden="true"></svg>
+    <div class="seg" id="viewSeg">
+      <button type="button" data-v="moon" title="Drawn moon (M)">Moon</button>
+      <button type="button" data-v="ascii" title="Output of natori.c, IOCCC 2000 (A)">natori.c</button>
+    </div>
+    <svg id="moonSvg" viewBox="0 0 200 200" aria-label="Moon"></svg>
+    <pre class="ascii" id="ascii" hidden></pre>
+    <div class="phase">
+      <div class="name" id="phName"></div>
+      <div class="meta" id="phMeta"></div>
+    </div>
+    <div class="ascii-note" id="asciiNote" hidden>Drawn by the formula of natori.c, character for character</div>
+  </section>
+
+  <div class="stepper">
+    <button type="button" id="prevBtn" title="Previous day (←)"></button>
+    <div class="day" id="dayLbl"></div>
+    <button type="button" id="nextBtn" title="Next day (→)"></button>
+  </div>
+  <div class="stepper" style="margin-top:0"><button type="button" id="todayBtn" title="Back to now (T or Home)" hidden>Now</button></div>
+
+  <section class="card">
+    <h2 id="nextHead">Next phases</h2>
+    <div id="phases"></div>
+  </section>
+</div>
+
+<script>
+/* moon-engine.js - moon phase for natori.html
+ * Sun and moon ecliptic longitudes from the main periodic terms in Jean Meeus,
+ * "Astronomical Algorithms" (chapters 25 and 47); good to a few minutes for phase times.
+ * natoriAscii() reproduces the output of natori.c (IOCCC 2000) character for character.
+ */
+const Moon = (() => {
+'use strict';
+
+const RAD = Math.PI / 180;
+const norm = d => ((d % 360) + 360) % 360;
+const DAY = 86400000;
+
+/* Julian ephemeris centuries since J2000 for a JS time (ms); TT ≈ UT + 69 s */
+const T_of = ms => ((ms + 69000) / DAY + 2440587.5 - 2451545.0) / 36525;
+
+/* main lunar longitude terms: D, M, M', F, coefficient (1e-6 degrees) */
+const LT = [
+  [0, 0, 1, 0, 6288774], [2, 0, -1, 0, 1274027], [2, 0, 0, 0, 658314], [0, 0, 2, 0, 213618],
+  [0, 1, 0, 0, -185116], [0, 0, 0, 2, -114332], [2, 0, -2, 0, 58793], [2, -1, -1, 0, 57066],
+  [2, 0, 1, 0, 53322], [2, -1, 0, 0, 45758], [0, 1, -1, 0, -40923], [1, 0, 0, 0, -34720],
+  [0, 1, 1, 0, -30383], [2, 0, 0, -2, 15327], [0, 0, 1, 2, -12528], [0, 0, 1, -2, 10980],
+  [4, 0, -1, 0, 10675], [0, 0, 3, 0, 10034], [4, 0, -2, 0, 8548], [2, 1, -1, 0, -7888],
+  [2, 1, 0, 0, -6766], [1, 0, -1, 0, -5163], [1, 1, 0, 0, 4987], [2, -1, 1, 0, 4036],
+  [2, 0, 2, 0, 3994], [4, 0, 0, 0, 3861], [2, 0, -3, 0, 3665], [0, 1, -2, 0, -2689],
+  [2, 0, -1, 2, -2602], [2, -1, -2, 0, 2390], [1, 0, 1, 0, -2348], [2, -2, 0, 0, 2236],
+  [0, 1, 2, 0, -2120], [0, 2, 0, 0, -2069], [2, -2, -1, 0, 2048], [2, 0, 1, -2, -1773],
+  [2, 0, 0, 2, -1595], [4, -1, -1, 0, 1215], [0, 0, 2, 2, -1110], [3, 0, -1, 0, -892],
+  [2, 1, 1, 0, -810], [4, -1, -2, 0, 759], [0, 2, -1, 0, -713], [2, 2, -1, 0, -700],
+  [2, 1, -2, 0, 691], [2, -1, 0, -2, 596], [4, 0, 1, 0, 549], [0, 0, 4, 0, 537],
+  [4, -1, 0, 0, 520], [1, 0, -2, 0, -487], [2, 1, 0, -2, -399], [0, 0, 2, -2, -381],
+  [1, 1, 1, 0, 351], [3, 0, -2, 0, -340], [4, 0, -3, 0, 330], [2, -1, 2, 0, 327],
+  [0, 2, 1, 0, -323], [1, 1, -1, 0, 299], [2, 0, 3, 0, 294],
+];
+
+function moonLongitude(T) {
+  const Lp = 218.3164477 + 481267.88123421 * T - 0.0015786 * T * T;
+  const D = 297.8501921 + 445267.1114034 * T - 0.0018819 * T * T;
+  const M = 357.5291092 + 35999.0502909 * T - 0.0001536 * T * T;
+  const Mp = 134.9633964 + 477198.8675055 * T + 0.0087414 * T * T;
+  const F = 93.2720950 + 483202.0175233 * T - 0.0036539 * T * T;
+  const A1 = 119.75 + 131.849 * T, A2 = 53.09 + 479264.290 * T;
+  const E = 1 - 0.002516 * T - 0.0000074 * T * T;
+  let s = 0;
+  for (const [d, m, mp, f, c] of LT) {
+    const e = Math.abs(m) === 1 ? E : Math.abs(m) === 2 ? E * E : 1;
+    s += c * e * Math.sin((d * D + m * M + mp * Mp + f * F) * RAD);
+  }
+  s += 3958 * Math.sin(A1 * RAD) + 1962 * Math.sin((Lp - F) * RAD) + 318 * Math.sin(A2 * RAD);
+  return norm(Lp + s / 1e6);
+}
+
+function sunLongitude(T) {
+  const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+  const M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T;
+  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M * RAD)
+          + (0.019993 - 0.000101 * T) * Math.sin(2 * M * RAD) + 0.000289 * Math.sin(3 * M * RAD);
+  return norm(L0 + C - 0.00569);                 /* with aberration */
+}
+
+/* elongation of the moon from the sun along the ecliptic: 0 new, 90 first quarter, 180 full, 270 last quarter */
+const elongation = ms => { const T = T_of(ms); return norm(moonLongitude(T) - sunLongitude(T)); };
+
+/* illuminated fraction (0..1) */
+const illumination = ms => (1 - Math.cos(elongation(ms) * RAD)) / 2;
+
+const SYNODIC = 29.530588853 * DAY;
+
+/* time of the next moment (after ms) when the elongation equals target degrees */
+function nextPhase(ms, target) {
+  let e = elongation(ms);
+  let t = ms + (norm(target - e) || 360) / 360 * SYNODIC;
+  for (let i = 0; i < 12; i++) {
+    const d = ((elongation(t) - target + 540) % 360) - 180;   /* -180..180 */
+    t -= d / 12.190749 * DAY;                                  /* mean daily elongation */
+    if (Math.abs(d) < 1e-6) break;
+  }
+  if (t <= ms) t += SYNODIC;                                   /* safety: always in the future */
+  return t;
+}
+function prevPhase(ms, target) {
+  const t = nextPhase(ms - SYNODIC, target);
+  return t > ms ? nextPhase(t - 2 * SYNODIC, target) : t;
+}
+
+const NAMES = ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
+function phaseName(e) {
+  /* principal phases count as such within ±6° (about half a day) */
+  const near = (a, b) => Math.abs(((a - b + 540) % 360) - 180) < 6;
+  if (near(e, 0)) return NAMES[0];
+  if (near(e, 90)) return NAMES[2];
+  if (near(e, 180)) return NAMES[4];
+  if (near(e, 270)) return NAMES[6];
+  return e < 90 ? NAMES[1] : e < 180 ? NAMES[3] : e < 270 ? NAMES[5] : NAMES[7];
+}
+
+function info(ms) {
+  const e = elongation(ms);
+  const lastNew = prevPhase(ms, 0);
+  return {
+    elongation: e, waxing: e < 180, illumination: (1 - Math.cos(e * RAD)) / 2,
+    name: phaseName(e), age: (ms - lastNew) / DAY, lastNew,
+    next: [0, 90, 180, 270].map(target => ({ target, name: NAMES[target / 45], at: nextPhase(ms, target) })).sort((a, b) => a.at - b.at),
+  };
+}
+
+/* natori.c (IOCCC 2000) for a Unix time in seconds, as the C program prints it */
+function natoriAscii(t) {
+  const ph = ((t - 607728) % 2551443) / 405859;     /* same as C: % truncates toward zero */
+  let out = '\n';
+  for (let O = -22; O <= 0; O++) {
+    for (let o = 0; o >= -42; o--) {
+      const l = (o + 21) / Math.sqrt(3 - O * 22 - O * O);
+      out += (l * l < 4 && Math.abs(ph - 4.7 + Math.acos(l / 2)) < 1.57) ? '#' : ' ';
+    }
+    out += '\n';
+  }
+  return out;
+}
+
+return { elongation, illumination, nextPhase, prevPhase, info, natoriAscii, SYNODIC, DAY };
+})();
+
+if (typeof module !== 'undefined') module.exports = Moon;
+</script>
+<script>
+(() => {
+'use strict';
+const PKEY = 'natori-app.v1.prefs';
+const LOCALE = 'en-GB';
+
+const sv = (p, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  sun: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>'),
+  moon: sv('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+  auto: sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>'),
+  more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>',
+  left: sv('<path d="M15 6l-6 6 6 6"/>', 2.2),
+  right: sv('<path d="M9 6l6 6-6 6"/>', 2.2),
+  globe: sv('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>'),
+};
+document.querySelectorAll('[data-icon]').forEach(el => el.outerHTML = ICON[el.dataset.icon]);
+const $ = s => document.querySelector(s);
+const els = {
+  themeBtn: $('#themeBtn'), menuBtn: $('#menuBtn'), menu: $('#menu'), hemiLbl: $('#hemiLbl'),
+  viewSeg: $('#viewSeg'), moonSvg: $('#moonSvg'), ascii: $('#ascii'), asciiNote: $('#asciiNote'),
+  phName: $('#phName'), phMeta: $('#phMeta'), stars: $('#stars'),
+  prevBtn: $('#prevBtn'), nextBtn: $('#nextBtn'), todayBtn: $('#todayBtn'), dayLbl: $('#dayLbl'),
+  phases: $('#phases'), nextHead: $('#nextHead'), favicon: $('#favicon'),
+};
+els.menuBtn.innerHTML = ICON.more;
+els.prevBtn.innerHTML = ICON.left;
+els.nextBtn.innerHTML = ICON.right;
+
+let prefs = { theme: 'auto', view: 'moon', south: false };
+try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(PKEY) || '{}') }; } catch {}
+const savePrefs = () => { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch {} };
+
+let offsetDays = 0;     /* 0 = now */
+
+/* ---------- drawing ---------- */
+/* SVG path of the lit part for elongation e (degrees), disc centre c, radius r; lit side on the right (waxing, northern view) */
+function litPath(e, c, r) {
+  const k = Math.cos(e * Math.PI / 180);               /* +1 new … -1 full (for the waxing half) */
+  const rx = Math.abs(k) * r;
+  const waxE = e <= 180 ? e : 360 - e;                  /* fold the waning half onto the waxing one */
+  const kk = Math.cos(waxE * Math.PI / 180);
+  /* right half-circle from top to bottom, then back along the terminator */
+  const sweep = kk > 0 ? 0 : 1;                         /* crescent: terminator bulges right; gibbous: left */
+  return `M ${c} ${c - r} A ${r} ${r} 0 0 1 ${c} ${c + r} A ${Math.abs(kk) * r} ${r} 0 0 ${sweep} ${c} ${c - r} Z`;
+}
+
+/* mirror for waning (lit on the left in the northern hemisphere) and for the southern hemisphere */
+const mirrored = e => (e > 180) !== !!prefs.south;
+
+function moonSVG(e, size, opts = {}) {
+  const c = size / 2, r = size / 2 - (opts.pad ?? 4);
+  const flip = mirrored(e) ? ` transform="translate(${size} 0) scale(-1 1)"` : '';
+  const id = opts.id || 'm';
+  const maria = opts.detail ? `
+    <g clip-path="url(#${id}l)" fill="#8c8470" opacity=".22" filter="url(#${id}b)">
+      <ellipse cx="${c - r * .3}" cy="${c - r * .32}" rx="${r * .2}" ry="${r * .15}"/>
+      <ellipse cx="${c + r * .02}" cy="${c - r * .42}" rx="${r * .13}" ry="${r * .1}"/>
+      <ellipse cx="${c - r * .45}" cy="${c + r * .1}" rx="${r * .16}" ry="${r * .22}"/>
+      <ellipse cx="${c + r * .2}" cy="${c + r * .02}" rx="${r * .24}" ry="${r * .17}"/>
+      <ellipse cx="${c - r * .08}" cy="${c + r * .4}" rx="${r * .12}" ry="${r * .09}"/>
+      <ellipse cx="${c + r * .5}" cy="${c - r * .15}" rx="${r * .08}" ry="${r * .1}"/>
+    </g>` : '';
+  return `<defs><clipPath id="${id}c"><circle cx="${c}" cy="${c}" r="${r}"/></clipPath>
+      <clipPath id="${id}l"><path d="${litPath(e, c, r)}"${flip}/></clipPath>
+      <filter id="${id}b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${r * .035}"/></filter>
+      <radialGradient id="${id}g" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#fbf6e6"/><stop offset="1" stop-color="#e3d9bd"/></radialGradient></defs>
+    <circle cx="${c}" cy="${c}" r="${r}" fill="${opts.dark || '#262d42'}"/>
+    <g${flip}><path d="${litPath(e, c, r)}" fill="url(#${id}g)"/></g>${maria}`;
+}
+
+function drawStars() {
+  let s = '';
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 70; i++) s += `<circle cx="${(rnd() * 100).toFixed(2)}%" cy="${(rnd() * 100).toFixed(2)}%" r="${(rnd() * .9 + .3).toFixed(2)}" fill="#fff" opacity="${(rnd() * .6 + .2).toFixed(2)}"/>`;
+  els.stars.innerHTML = s;
+}
+
+function setFavicon(e) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#16213a"/><g transform="translate(9 9)">${moonSVG(e, 46, { pad: 1, id: 'f', dark: '#3a4360' })}</g></svg>`;
+  els.favicon.href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+
+/* ---------- rendering ---------- */
+const fmtDay = ms => new Date(ms).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const fmtWhen = ms => new Date(ms).toLocaleString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+function fmtIn(d) {
+  if (d < 1 / 24) return 'within the hour';
+  const hrs = Math.round(d * 24);
+  if (hrs < 24) return `in ${hrs} h`;
+  const days = Math.floor(hrs / 24), h = hrs % 24;
+  return `in ${days} d${h ? ' ' + h + ' h' : ''}`;
+}
+
+function render() {
+  const now = Date.now();
+  const at = now + offsetDays * Moon.DAY;
+  const i = Moon.info(at);
+
+  els.viewSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === prefs.view));
+  const ascii = prefs.view === 'ascii';
+  els.moonSvg.toggleAttribute('hidden', ascii);   /* SVG elements have no .hidden property */
+  els.ascii.hidden = !ascii;
+  els.asciiNote.hidden = !ascii;
+  if (ascii) els.ascii.textContent = Moon.natoriAscii(Math.floor(at / 1000)).replace(/^\n/, '').replace(/\n$/, '');
+  else els.moonSvg.innerHTML = moonSVG(i.elongation, 200, { detail: true });
+
+  els.phName.textContent = i.name;
+  const days = Math.floor(i.age), hours = Math.floor((i.age - days) * 24);
+  els.phMeta.innerHTML = `<b>${(i.illumination * 100).toFixed(1)} %</b> lit · ${i.waxing ? 'waxing' : 'waning'} · <b>${days} d ${hours} h</b> since new moon`;
+
+  els.dayLbl.innerHTML = '';
+  els.dayLbl.append(offsetDays === 0 ? 'Now' : fmtDay(at));
+  const sm = document.createElement('small');
+  sm.textContent = offsetDays === 0 ? fmtDay(at) + ', ' + new Date(at).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })
+    : (offsetDays > 0 ? `${offsetDays} day${offsetDays > 1 ? 's' : ''} ahead` : `${-offsetDays} day${offsetDays < -1 ? 's' : ''} ago`);
+  els.dayLbl.append(sm);
+  els.todayBtn.hidden = offsetDays === 0;
+
+  els.nextHead.textContent = offsetDays === 0 ? 'Next phases' : 'Next phases from that day';
+  els.phases.replaceChildren(...i.next.map(p => {
+    const row = document.createElement('div');
+    row.className = 'ph-row';
+    row.title = 'Show that day';
+    row.dataset.at = p.at;
+    const ic = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    ic.setAttribute('viewBox', '0 0 26 26');
+    ic.innerHTML = moonSVG(p.target, 26, { pad: 1, id: 'p' + p.target, dark: 'color-mix(in srgb,var(--muted) 35%,transparent)' });
+    const mid = document.createElement('div');
+    mid.innerHTML = '<div class="n"></div><div class="d"></div>';
+    mid.querySelector('.n').textContent = p.name;
+    mid.querySelector('.d').textContent = fmtWhen(p.at);
+    const inn = document.createElement('div');
+    inn.className = 'in';
+    inn.textContent = fmtIn((p.at - at) / Moon.DAY);
+    row.append(ic, mid, inn);
+    return row;
+  }));
+
+  els.hemiLbl.textContent = prefs.south ? 'View: southern hemisphere' : 'View: northern hemisphere';
+  document.title = `natori · ${i.name}`;
+  setFavicon(Moon.info(now).elongation);      /* the taskbar icon always shows the moon of now */
+}
+
+function applyTheme() {
+  const r = document.documentElement;
+  if (prefs.theme === 'auto') delete r.dataset.theme; else r.dataset.theme = prefs.theme;
+  els.themeBtn.innerHTML = ICON[prefs.theme === 'auto' ? 'auto' : prefs.theme === 'light' ? 'sun' : 'moon'];
+  els.themeBtn.title = `Theme: ${prefs.theme === 'auto' ? 'follow system' : prefs.theme} (click to change)`;
+}
+
+/* ---------- wiring ---------- */
+const step = n => { offsetDays += n; render(); };
+els.prevBtn.addEventListener('click', () => step(-1));
+els.nextBtn.addEventListener('click', () => step(1));
+els.todayBtn.addEventListener('click', () => { offsetDays = 0; render(); });
+els.phases.addEventListener('click', e => {
+  const r = e.target.closest('[data-at]'); if (!r) return;
+  /* jump to the day of that phase (whole days, so the time of day stays "now") */
+  const now = Date.now();
+  offsetDays = Math.round((+r.dataset.at - now) / Moon.DAY);
+  render();
+});
+els.viewSeg.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; prefs.view = b.dataset.v; savePrefs(); render(); });
+els.themeBtn.addEventListener('click', () => { prefs.theme = { auto: 'light', light: 'dark', dark: 'auto' }[prefs.theme] || 'auto'; savePrefs(); applyTheme(); });
+els.menuBtn.addEventListener('click', () => { els.menu.hidden = !els.menu.hidden; });
+els.menu.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]')?.dataset.act; if (!a) return;
+  els.menu.hidden = true;
+  if (a === 'hemi') { prefs.south = !prefs.south; savePrefs(); render(); }
+});
+document.addEventListener('mousedown', e => {
+  if (!els.menu.hidden && !els.menu.contains(e.target) && !els.menuBtn.contains(e.target)) els.menu.hidden = true;
+});
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'ArrowLeft') step(-1);
+  else if (e.key === 'ArrowRight') step(1);
+  else if (e.key === 'Home' || e.key.toLowerCase() === 't') { offsetDays = 0; render(); }
+  else if (e.key.toLowerCase() === 'a') { prefs.view = prefs.view === 'ascii' ? 'moon' : 'ascii'; savePrefs(); render(); }
+  else if (e.key.toLowerCase() === 'm') { prefs.view = 'moon'; savePrefs(); render(); }
+  else if (e.key === 'Escape') els.menu.hidden = true;
+});
+addEventListener('storage', e => { if (e.key === PKEY) { try { prefs = { ...prefs, ...JSON.parse(e.newValue || '{}') }; } catch {} applyTheme(); render(); } });
+setInterval(render, 60000);           /* the moon moves about 0.5° an hour; once a minute is plenty */
+addEventListener('focus', render);
+
+/* ---------- window size & position (for msedge --app=..., where --window-size is often ignored) ---------- */
+const WKEY = 'natori-app.v1.window';
+const DEFAULT_WIN = { w: 520, h: 800 };
+const isAppWindow = !window.locationbar.visible || matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches;
+if (isAppWindow) {
+  let win = null;
+  try { win = JSON.parse(localStorage.getItem(WKEY)); } catch {}
+  const w = win?.w >= 320 ? Math.min(win.w, screen.availWidth) : DEFAULT_WIN.w;
+  const hh = win?.h >= 320 ? Math.min(win.h, screen.availHeight) : DEFAULT_WIN.h;
+  try {
+    if (Math.abs(outerWidth - w) > 2 || Math.abs(outerHeight - hh) > 2) resizeTo(w, hh);
+    if (win && Number.isFinite(win.x) && Number.isFinite(win.y)) moveTo(win.x, win.y);
+  } catch {}
+  let lastPos = '';
+  const rememberWin = () => {
+    const c = JSON.stringify({ w: outerWidth, h: outerHeight, x: screenX, y: screenY });
+    if (c !== lastPos) { lastPos = c; try { localStorage.setItem(WKEY, c); } catch {} }
+  };
+  let rt;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(rememberWin, 400); });
+  setInterval(rememberWin, 2000);
+  addEventListener('beforeunload', rememberWin);
+}
+
+applyTheme();
+drawStars();
+render();
+})();
+</script>
+</body>
+</html>

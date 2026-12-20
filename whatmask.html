@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Whatmask</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232f6fe4'/%3E%3Cg fill='white'%3E%3Crect x='13' y='14' width='38' height='8' rx='3'/%3E%3Crect x='13' y='28' width='26' height='8' rx='3'/%3E%3Crect x='13' y='42' width='14' height='8' rx='3'/%3E%3C/g%3E%3Cg fill='white' fill-opacity='.4'%3E%3Crect x='42' y='28' width='9' height='8' rx='3'/%3E%3Crect x='30' y='42' width='21' height='8' rx='3'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f4f4f7; --surface:#fff; --surface-2:#f0f0f5; --hover:rgba(20,20,40,.055);
+  --text:#17171c; --muted:#6a6a78; --faint:#a3a3b0; --border:rgba(20,20,40,.09);
+  --accent:#2f6fe4; --accent-ink:#fff; --accent-soft:rgba(47,111,228,.11);
+  --danger:#d64545; --danger-soft:rgba(214,69,69,.11);
+  --ok:#1a9a52; --ok-soft:rgba(26,154,82,.13);
+  --shadow:0 1px 2px rgba(20,20,40,.04),0 6px 20px -12px rgba(20,20,40,.18);
+  --shadow-lg:0 14px 40px -10px rgba(20,20,40,.3),0 2px 6px rgba(20,20,40,.08);
+  --mono:"Cascadia Mono","Cascadia Code","SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
+  --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+  --accent:#7aa7ff; --accent-ink:#0f0f12; --accent-soft:rgba(122,167,255,.15);
+  --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
+  --ok:#4ad386; --ok-soft:rgba(74,211,134,.15);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px -12px rgba(0,0,0,.6);
+  --shadow-lg:0 16px 48px -8px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
+    --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+    --accent:#7aa7ff; --accent-ink:#0f0f12; --accent-soft:rgba(122,167,255,.15);
+    --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
+    --ok:#4ad386; --ok-soft:rgba(74,211,134,.15);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px -12px rgba(0,0,0,.6);
+    --shadow-lg:0 16px 48px -8px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);
+    color-scheme:dark;
+  }
+}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:14.5px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+svg{display:block}
+::-webkit-scrollbar{width:12px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:var(--faint)}
+[hidden]{display:none!important}
+
+.app{max-width:640px;margin:0 auto;padding:26px 18px 60px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+h1{margin:0;font:650 28px/1.1 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em}
+.sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.actions{display:flex;align-items:center;gap:2px;position:relative}
+.icon-btn{width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s;flex:none}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.icon-btn svg{width:18px;height:18px}
+
+/* Composer */
+.composer{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:4px 6px 4px 14px;display:flex;align-items:center;gap:6px;transition:border-color .15s,box-shadow .15s}
+.composer:focus-within{border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 0 0 4px var(--accent-soft),var(--shadow)}
+.composer.ok{border-color:color-mix(in srgb,var(--ok) 60%,transparent)}
+.composer.ok:focus-within{border-color:color-mix(in srgb,var(--ok) 60%,transparent);box-shadow:0 0 0 4px var(--ok-soft),var(--shadow)}
+.composer.ok svg.lead{color:var(--ok)}
+.composer svg.lead{width:18px;height:18px;color:var(--faint);flex:none}
+#input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:16.5px/1.5 var(--mono);color:var(--text);padding:9px 0}
+#input::placeholder{color:var(--faint);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:15px}
+.detect{flex:none;font-size:12px;color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:2px 9px;white-space:nowrap;font-weight:550}
+.status{min-height:22px;margin:7px 4px 0;font-size:12.5px;color:var(--muted)}
+
+/* Recent */
+.recent{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:2px 0 14px}
+.recent .lbl{font-size:11.5px;color:var(--faint);margin-right:2px}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 9px;border:0;border-radius:999px;background:var(--surface-2);color:var(--muted);font:12px var(--mono);cursor:pointer;white-space:nowrap}
+.chip:hover{color:var(--text);filter:brightness(.97)}
+:root[data-theme=dark] .chip:hover{filter:brightness(1.2)}
+
+/* Result cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden;animation:enter .2s ease-out}
+.card h2{margin:0;padding:11px 14px 7px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:650;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h2 small{font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--faint)}
+.rows{padding:0 6px 6px}
+.row{display:grid;grid-template-columns:minmax(120px,auto) 1fr;align-items:baseline;gap:12px;padding:5px 8px;border-radius:8px}
+.row.sep{margin-top:5px;border-top:1px solid var(--border);border-radius:0 0 8px 8px;padding-top:9px}
+.row .k{font-size:13px;color:var(--muted);white-space:nowrap}
+.row .v{font:14.5px/1.45 var(--mono);text-align:right;overflow-wrap:anywhere;justify-self:end;border-radius:6px;padding:0 5px;margin-right:-5px;cursor:pointer}
+.row .v:hover{background:var(--accent-soft);color:var(--accent)}
+.row .v.plain{font-family:inherit;font-size:13.5px;cursor:default}
+.row .v.plain:hover{background:none;color:inherit}
+.row .v .note{font:12px "Segoe UI",system-ui,sans-serif;color:var(--muted);margin-left:6px}
+.row .v.big{font-size:16px;font-weight:650}
+.row .v .nb{color:var(--accent);font-weight:600}
+.row .v .hb{color:var(--faint)}
+.row .v a{color:var(--accent);text-decoration:none;cursor:pointer}
+.row .v a:hover{text-decoration:underline}
+/* Reference table */
+.ref{width:100%;border-collapse:collapse;font:13px var(--mono)}
+.ref th{font:600 11.5px "Segoe UI",system-ui,sans-serif;color:var(--muted);text-align:right;padding:4px 14px 6px 8px;letter-spacing:.02em}
+.ref th:first-child,.ref td:first-child{text-align:left;padding-left:14px}
+.ref td{text-align:right;padding:3px 14px 3px 8px;color:var(--text)}
+.ref td.m{color:var(--muted)}
+.ref tbody tr{cursor:pointer}
+.ref tbody tr:hover td{background:var(--accent-soft);color:var(--accent)}
+.ref tbody tr.hl td:first-child{font-weight:700}
+.ref-wrap{padding-bottom:8px}
+.ref td.use{font:12px "Segoe UI",system-ui,sans-serif;color:var(--muted);text-align:left}
+.overlay{position:fixed;inset:0;z-index:40;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(3px);display:flex;justify-content:center;align-items:flex-start;padding:18px;animation:fade .15s}
+.overlay .sheet{width:100%;max-width:560px;max-height:100%;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-lg)}
+.overlay .head{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 0 14px}
+.overlay .head h2{margin:0;font-size:15px;font-weight:650}
+.seg{display:inline-grid;grid-auto-flow:column;gap:2px;padding:3px;background:var(--surface-2);border-radius:10px;margin:8px 14px 6px}
+.seg button{height:26px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.row .v .bl{display:block}
+.card.v6 .row .v:not(.big):not(.plain){font-size:13px}
+.card.v6 .row .v .note{display:block;margin:0}
+
+/* Menu, toast */
+.menu{position:absolute;top:40px;right:0;min-width:190px;padding:5px;z-index:50;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);animation:popin .14s ease-out}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:8px;font-size:13.5px;cursor:pointer}
+.menu button svg{width:16px;height:16px;color:var(--muted)}
+.menu button:hover{background:var(--hover)}
+.menu button.danger,.menu button.danger svg{color:var(--danger)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,12px);opacity:0;visibility:hidden;padding:8px 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);font-size:13px;transition:opacity .18s,transform .18s,visibility .18s;z-index:60;white-space:nowrap}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+@keyframes enter{from{opacity:0;transform:translateY(-4px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes popin{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Whatmask</h1>
+      <p class="sub">IPv4 and IPv6 subnet calculator</p>
+    </div>
+    <div class="actions">
+      <button class="icon-btn" id="refBtn" type="button" title="Prefix reference card (F1)"></button>
+      <button class="icon-btn" id="themeBtn" type="button"></button>
+      <button class="icon-btn" id="menuBtn" type="button" title="More" aria-haspopup="menu"></button>
+      <div class="menu" id="menu" role="menu" hidden>
+        <button type="button" data-act="copy" role="menuitem"><span data-icon="copy"></span>Copy as text</button>
+        <button type="button" data-act="clear" class="danger" role="menuitem"><span data-icon="trash"></span>Clear recent</button>
+      </div>
+    </div>
+  </header>
+
+  <form class="composer" id="composer" autocomplete="off">
+    <span data-icon="net"></span>
+    <input id="input" type="text" spellcheck="false" autocapitalize="off" placeholder="192.168.1.10/24, 255.255.240.0, /24, 2001:db8::1/64 …" aria-label="Address and mask, or a mask">
+    <span class="detect" id="detect" hidden></span>
+  </form>
+  <div class="status" id="status"></div>
+  <div class="recent" id="recent" hidden></div>
+
+  <div id="results"></div>
+</div>
+<div class="overlay" id="ref" hidden>
+  <div class="sheet" role="dialog" aria-label="Prefix reference">
+    <div class="head"><h2>Prefix reference</h2><button class="icon-btn" id="refClose" type="button" title="Close (Esc)"></button></div>
+    <div class="seg" id="refSeg"><button type="button" data-v="4">IPv4</button><button type="button" data-v="6">IPv6</button></div>
+    <div class="ref-wrap" id="refBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* wm-engine.js - IPv4 subnet calculations in the spirit of whatmask */
+const WM = (() => {
+'use strict';
+
+const u32 = n => n >>> 0;
+const maskOf = bits => (bits === 0 ? 0 : u32(0xffffffff << (32 - bits)));
+const toDotted = n => [24, 16, 8, 0].map(s => (n >>> s) & 255).join('.');
+const toHex = n => '0x' + n.toString(16).padStart(8, '0');
+const octets = n => [24, 16, 8, 0].map(s => (n >>> s) & 255);
+
+/* number of leading ones if n is a contiguous netmask, else -1 */
+function maskBits(n) {
+  n = u32(n);
+  const inv = u32(~n);
+  if ((inv & u32(inv + 1)) !== 0) return -1;      /* inv must be 2^k - 1 */
+  let bits = 0;
+  while (bits < 32 && (n & (0x80000000 >>> bits))) bits++;
+  return bits;
+}
+
+function parseDotted(s) {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
+  if (!m) return null;
+  const o = m.slice(1).map(Number);
+  if (o.some(x => x > 255)) return null;
+  return u32((o[0] << 24) | (o[1] << 16) | (o[2] << 8) | o[3]);
+}
+
+/* A mask in any whatmask notation. Returns { bits, as } or { error } or null (not a mask at all). */
+function parseMask(s) {
+  s = s.trim();
+  let m;
+  if ((m = /^\/?(\d{1,2})$/.exec(s))) {
+    const b = +m[1];
+    return b <= 32 ? { bits: b, as: 'CIDR' } : { error: `/${b} is too long (0 to 32 for IPv4, up to 128 for IPv6)` };
+  }
+  if (s[0] === '/') s = s.slice(1);
+  let v = null, kind = 'dotted';
+  if ((m = /^0x([0-9a-f]{1,8})$/i.exec(s))) { v = parseInt(m[1], 16); kind = 'hex'; }
+  else v = parseDotted(s);
+  if (v === null) return null;
+  let b = maskBits(v);
+  if (b >= 0) return { bits: b, as: kind === 'hex' ? 'hex netmask' : 'netmask' };
+  b = maskBits(u32(~v));
+  if (b >= 0) return { bits: b, as: kind === 'hex' ? 'hex wildcard bits' : 'wildcard bits' };
+  return { error: `${s} is not a contiguous netmask or wildcard mask` };
+}
+
+function addrType(ip) {
+  const inNet = (net, bits) => u32(ip & maskOf(bits)) === parseDotted(net);
+  const t = [
+    ['0.0.0.0', 8, '"This network" (RFC 1122)'],
+    ['10.0.0.0', 8, 'Private (RFC 1918)'],
+    ['100.64.0.0', 10, 'Shared address space, CGNAT (RFC 6598)'],
+    ['127.0.0.0', 8, 'Loopback'],
+    ['169.254.0.0', 16, 'Link-local (APIPA)'],
+    ['172.16.0.0', 12, 'Private (RFC 1918)'],
+    ['192.0.0.0', 24, 'IETF protocol assignments'],
+    ['192.0.2.0', 24, 'Documentation (TEST-NET-1)'],
+    ['192.168.0.0', 16, 'Private (RFC 1918)'],
+    ['198.18.0.0', 15, 'Benchmarking (RFC 2544)'],
+    ['198.51.100.0', 24, 'Documentation (TEST-NET-2)'],
+    ['203.0.113.0', 24, 'Documentation (TEST-NET-3)'],
+    ['224.0.0.0', 4, 'Multicast'],
+    ['255.255.255.255', 32, 'Limited broadcast'],
+    ['240.0.0.0', 4, 'Reserved'],
+  ];
+  for (const [net, bits, name] of t) if (inNet(net, bits)) return name;
+  return 'Public';
+}
+
+function classOf(ip) {
+  const a = ip >>> 24;
+  if (a < 128) return 'A';
+  if (a < 192) return 'B';
+  if (a < 224) return 'C';
+  if (a < 240) return 'D (multicast)';
+  return 'E (reserved)';
+}
+
+/* ------------------------------------------------------------------ */
+/* IPv6                                                               */
+
+const ALL128 = (1n << 128n) - 1n;
+const mask6 = bits => (bits === 0 ? 0n : (ALL128 >> BigInt(128 - bits)) << BigInt(128 - bits));
+const groups6 = v => Array.from({ length: 8 }, (_, i) => Number((v >> BigInt(112 - 16 * i)) & 0xffffn));
+
+function parse6(s) {
+  s = s.trim();
+  if (s[0] === '[' && s.endsWith(']')) s = s.slice(1, -1);
+  s = s.replace(/%[\w.-]+$/, '');                 /* zone id, e.g. fe80::1%eth0 */
+  if (!/^[0-9a-fA-F:.]+$/.test(s) || !s.includes(':')) return null;
+  const halves = s.split('::');
+  if (halves.length > 2) return null;
+  const part = h => (h === '' ? [] : h.split(':'));
+  let head = part(halves[0]), tail = halves.length === 2 ? part(halves[1]) : [];
+  const all = halves.length === 2 ? tail : head;
+  /* embedded IPv4 in the last group */
+  if (all.length && all[all.length - 1].includes('.')) {
+    const v4 = parseDotted(all[all.length - 1]);
+    if (v4 === null) return null;
+    all.splice(all.length - 1, 1, (v4 >>> 16).toString(16), (v4 & 0xffff).toString(16));
+  }
+  const hexOk = g => /^[0-9a-fA-F]{1,4}$/.test(g);
+  if (![...head, ...tail].every(hexOk)) return null;
+  let list;
+  if (halves.length === 2) {
+    const fill = 8 - head.length - tail.length;
+    if (fill < 1) return null;
+    list = [...head, ...Array(fill).fill('0'), ...tail];
+  } else list = head;
+  if (list.length !== 8) return null;
+  return list.reduce((v, g) => (v << 16n) | BigInt(parseInt(g, 16)), 0n);
+}
+
+/* RFC 5952 text form */
+function fmt6(v) {
+  /* IPv4-mapped addresses keep the dotted quad (RFC 5952, section 5) */
+  if (v >> 32n === 0xffffn) return '::ffff:' + toDotted(Number(v & 0xffffffffn));
+  const g = groups6(v);
+  let best = -1, bestLen = 1;
+  for (let i = 0; i < 8;) {
+    if (g[i] !== 0) { i++; continue; }
+    let j = i;
+    while (j < 8 && g[j] === 0) j++;
+    if (j - i > bestLen) { best = i; bestLen = j - i; }
+    i = j;
+  }
+  const hx = a => a.map(x => x.toString(16)).join(':');
+  if (best < 0) return hx(g);
+  return hx(g.slice(0, best)) + '::' + hx(g.slice(best + bestLen));
+}
+const exploded6 = v => groups6(v).map(x => x.toString(16).padStart(4, '0')).join(':');
+
+function type6(v) {
+  const t = [
+    ['::', 128, 'Unspecified'],
+    ['::1', 128, 'Loopback'],
+    ['::ffff:0:0', 96, 'IPv4-mapped'],
+    ['64:ff9b::', 96, 'NAT64 well-known prefix (RFC 6052)'],
+    ['100::', 64, 'Discard (RFC 6666)'],
+    ['2001::', 32, 'Teredo'],
+    ['2001:db8::', 32, 'Documentation (RFC 3849)'],
+    ['3fff::', 20, 'Documentation (RFC 9637)'],
+    ['2002::', 16, '6to4'],
+    ['fc00::', 7, 'Unique local (ULA, RFC 4193)'],
+    ['fe80::', 10, 'Link-local'],
+    ['ff00::', 8, 'Multicast'],
+    ['2000::', 3, 'Global unicast'],
+  ];
+  for (const [net, bits, name] of t) if ((v & mask6(bits)) === parse6(net)) return name;
+  return 'Reserved by IETF';
+}
+
+const pow2 = n => (1n << BigInt(n));
+const big = n => n.toLocaleString('en-US');
+
+function info6Prefix(bits) {
+  return {
+    v: 6, kind: 'mask6', bits, cidr: '/' + bits, mask: fmt6(mask6(bits)), maskFull: exploded6(mask6(bits)),
+    total: big(pow2(128 - bits)), totalPow: `2^${128 - bits}`,
+    subnets64: bits <= 64 ? big(pow2(64 - bits)) : null,
+  };
+}
+
+function info6(ip, bits, implied) {
+  const m = mask6(bits), net = ip & m, last = net | (ALL128 ^ m);
+  const r = info6Prefix(bits);
+  r.kind = 'net6';
+  r.implied = implied;
+  r.ip = fmt6(ip);
+  r.expanded = exploded6(ip);
+  r.network = fmt6(net);
+  r.prefix = fmt6(net) + '/' + bits;
+  r.first = fmt6(net);
+  r.last = fmt6(last);
+  r.type = type6(ip);
+  if ((ip & mask6(96)) === parse6('::ffff:0:0')) r.mapped = toDotted(Number(ip & 0xffffffffn));
+  /* 128 bits as four lines of 32, network part marked by the caller */
+  const bin = ip.toString(2).padStart(128, '0');
+  r.binLines = [0, 1, 2, 3].map(i => bin.slice(32 * i, 32 * i + 16) + ':' + bin.slice(32 * i + 16, 32 * i + 32));
+  return r;
+}
+
+function analyze6(s) {
+  const m = /^(\S+?)(?:\s*\/\s*(\d{1,3}))?$/.exec(s);
+  if (!m) return null;
+  const ip = parse6(m[1]);
+  if (ip === null) return null;
+  if (m[2] === undefined) return info6(ip, 128, true);
+  const bits = +m[2];
+  if (bits > 128) return { kind: 'error', msg: `/${bits} is too long for IPv6 (0 to 128)` };
+  return info6(ip, bits, false);
+}
+
+/* Full analysis of the input line */
+function analyze(input) {
+  const s = input.trim();
+  if (!s) return { kind: 'empty' };
+  if (s.includes(':')) return analyze6(s) || { kind: 'error', msg: '' };
+  const pm = /^\/?(\d{1,3})$/.exec(s);
+  if (pm && +pm[1] > 32 && +pm[1] <= 128) return info6Prefix(+pm[1]);
+  let ipStr = null, maskStr = null, m;
+  if ((m = /^(\d{1,3}(?:\.\d{1,3}){3})\s*(?:\/\s*|\s+)(\S+)$/.exec(s))) { ipStr = m[1]; maskStr = m[2]; }
+  else {
+    const mk = parseMask(s);
+    if (mk && !mk.error) return maskInfo(mk);
+    if (mk && mk.error && !parseDotted(s)) return { kind: 'error', msg: mk.error };
+    if (parseDotted(s) !== null) { ipStr = s; maskStr = null; }
+    else return { kind: 'error', msg: '' };
+  }
+  const ip = parseDotted(ipStr);
+  if (ip === null) return { kind: 'error', msg: `${ipStr} is not a valid IPv4 address` };
+  let mk;
+  if (maskStr === null) mk = { bits: 32, as: 'none given, shown as a single host', implied: true };
+  else {
+    mk = parseMask(maskStr);
+    if (!mk) return { kind: 'error', msg: `${maskStr} is not a mask: use 24, 255.255.255.0, 0xffffff00 or 0.0.0.255` };
+    if (mk.error) return { kind: 'error', msg: mk.error };
+  }
+  return netInfo(ip, mk);
+}
+
+function usableCount(bits) {
+  if (bits === 32) return 1;
+  if (bits === 31) return 2;                    /* point-to-point, RFC 3021 */
+  return 2 ** (32 - bits) - 2;
+}
+
+function maskInfo(mk) {
+  const mask = maskOf(mk.bits);
+  return {
+    v: 4, kind: 'mask', bits: mk.bits, as: mk.as,
+    cidr: '/' + mk.bits, netmask: toDotted(mask), hex: toHex(mask), wildcard: toDotted(u32(~mask)),
+    usable: usableCount(mk.bits), total: 2 ** (32 - mk.bits),
+  };
+}
+
+function netInfo(ip, mk) {
+  const bits = mk.bits, mask = maskOf(bits);
+  const net = u32(ip & mask), bc = u32(net | ~mask);
+  const r = maskInfo(mk);
+  r.kind = 'net';
+  r.ip = toDotted(ip);
+  r.implied = !!mk.implied;
+  r.network = toDotted(net);
+  r.broadcast = toDotted(bc);
+  if (bits >= 31) { r.first = toDotted(net); r.last = toDotted(bc); }
+  else { r.first = toDotted(u32(net + 1)); r.last = toDotted(u32(bc - 1)); }
+  r.ipInt = ip; r.netInt = net; r.maskInt = mask;
+  r.hostIndex = u32(ip - net);
+  r.type = addrType(ip);
+  r.cls = classOf(ip);
+  r.ipBin = binStr(ip);
+  r.maskBin = binStr(mask);
+  return r;
+}
+
+const binStr = n => octets(n).map(o => o.toString(2).padStart(8, '0')).join('.');
+
+return { analyze, parseMask, parseDotted, maskOf, toDotted, toHex, maskBits, usableCount, parse6, fmt6, exploded6, mask6 };
+})();
+
+if (typeof module !== 'undefined') module.exports = WM;
+</script>
+<script>
+(() => {
+'use strict';
+const RKEY = 'whatmask-app.v1.recent';
+const PKEY = 'whatmask-app.v1.prefs';
+const IKEY = 'whatmask-app.v1.input';
+
+const sv = (p, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  trash: sv('<path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7M9.5 7V4.5h5V7"/>'),
+  sun: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>'),
+  moon: sv('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+  auto: sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>'),
+  more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>',
+  copy: sv('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/>'),
+  net: sv('<rect x="9" y="3.5" width="6" height="5" rx="1.2"/><rect x="3" y="15.5" width="6" height="5" rx="1.2"/><rect x="15" y="15.5" width="6" height="5" rx="1.2"/><path d="M12 8.5v3.5M6 15.5V12h12v3.5"/>').replace('<svg ', '<svg class="lead" '),
+  table: sv('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/>'),
+  x: sv('<path d="M7 7l10 10M17 7L7 17"/>', 2.2),
+};
+document.querySelectorAll('[data-icon]').forEach(el => el.outerHTML = ICON[el.dataset.icon]);
+
+const $ = s => document.querySelector(s);
+const els = {
+  form: $('#composer'), input: $('#input'), detect: $('#detect'), status: $('#status'), recent: $('#recent'),
+  results: $('#results'), refBtn: $('#refBtn'), ref: $('#ref'), refClose: $('#refClose'), refSeg: $('#refSeg'), refBody: $('#refBody'),
+  themeBtn: $('#themeBtn'), menuBtn: $('#menuBtn'), menu: $('#menu'), toast: $('#toast'),
+};
+els.menuBtn.innerHTML = ICON.more;
+els.refBtn.innerHTML = ICON.table;
+els.refClose.innerHTML = ICON.x;
+
+function loadJSON(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }
+const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let recent = loadJSON(RKEY, []);
+let prefs = { theme: 'auto', refV: 4, ...loadJSON(PKEY, {}) };
+let current = null;
+
+const fmt = n => n.toLocaleString('en-US');
+const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+/* ---------- rendering ---------- */
+function row(k, v, opts = {}) {
+  const r = h('div', 'row' + (opts.sep ? ' sep' : ''));
+  r.append(h('span', 'k', k));
+  const val = h('span', 'v' + (opts.plain ? ' plain' : '') + (opts.big ? ' big' : ''));
+  if (v instanceof Node) val.append(v); else val.textContent = v;
+  if (opts.note) val.append(h('span', 'note', opts.note));
+  if (!opts.plain) { val.dataset.copy = opts.copy ?? (typeof v === 'string' ? v : val.textContent); val.title = 'Click to copy'; }
+  r.append(val);
+  return r;
+}
+
+function binNode(bin, bits) {
+  /* colour the network part; separators ('.' or ':') are not bits */
+  const f = document.createDocumentFragment();
+  let n = 0, net = '', host = '';
+  for (const ch of bin) {
+    if (ch === '.' || ch === ':') { (n < bits ? (net += ch) : (host += ch)); continue; }
+    if (n < bits) net += ch; else host += ch;
+    n++;
+  }
+  if (/[.:]$/.test(net)) { host = net.slice(-1) + host; net = net.slice(0, -1); }
+  f.append(h('span', 'nb', net), h('span', 'hb', host));
+  return f;
+}
+
+function bin6Node(lines, bits) {
+  const f = h('span');
+  lines.forEach((l, i) => { const s = h('span', 'bl'); s.append(binNode(l, Math.max(0, Math.min(32, bits - 32 * i)))); f.append(s); });
+  return f;
+}
+
+function card(title, sub) {
+  const c = h('section', 'card');
+  const t = h('h2', '', title);
+  if (sub) t.append(h('small', '', sub));
+  c.append(t);
+  const rows = h('div', 'rows');
+  c.append(rows);
+  return [c, rows];
+}
+
+const HINT = 'Type a mask (24, /24, 255.255.240.0, 0xfffff000, 0.0.15.255), an address with a mask (192.168.1.10/24), or IPv6 (2001:db8::1/64). Enter keeps it in the recent list.';
+
+function renderResults() {
+  const r = current;
+  els.results.replaceChildren();
+  const ok = !['empty', 'error'].includes(r.kind);
+  els.form.classList.toggle('ok', ok);
+  els.status.textContent = r.kind === 'empty' || (r.kind === 'error' && !r.msg) ? HINT : r.kind === 'error' ? r.msg : '';
+  els.detect.hidden = !ok;
+  if (ok) els.detect.textContent =
+    r.kind === 'mask' ? 'IPv4 mask · ' + r.as :
+    r.kind === 'net' ? (r.implied ? 'IPv4 · no mask, /32' : 'IPv4 · mask as ' + r.as) :
+    r.kind === 'mask6' ? 'IPv6 prefix length' :
+    (r.implied ? 'IPv6 · no prefix, /128' : 'IPv6');
+  if (!ok) return;
+
+  if (r.kind === 'mask') {
+    const [c, rows] = card('Subnet mask equivalents');
+    rows.append(
+      row('CIDR', r.cidr, { big: true }),
+      row('Netmask', r.netmask),
+      row('Netmask (hex)', r.hex),
+      row('Wildcard bits', r.wildcard),
+      row('Mask in binary', binNode(WM.toDotted(WM.maskOf(r.bits)).split('.').map(o => (+o).toString(2).padStart(8, '0')).join('.'), r.bits), { copy: '' }),
+      row('Usable IP addresses', fmt(r.usable), { sep: true, copy: String(r.usable), note: r.bits === 31 ? 'point-to-point, RFC 3021' : r.bits === 32 ? 'single host' : '' }),
+      row('Total addresses', fmt(r.total), { copy: String(r.total) }),
+    );
+    rows.querySelector('.row:nth-child(5) .v').dataset.copy = rows.querySelector('.row:nth-child(5) .v').textContent;
+    els.results.append(c);
+    return;
+  }
+
+  if (r.kind === 'net') {
+    const [c, a] = card('TCP/IP network information', r.implied ? 'no mask given, shown as /32' : '');
+    a.append(
+      row('IP entered', r.ip),
+      row('CIDR', r.cidr, { big: true }),
+      row('Netmask', r.netmask),
+      row('Netmask (hex)', r.hex),
+      row('Wildcard bits', r.wildcard),
+      row('Network address', r.network, { sep: true }),
+      r.bits >= 31 ? row('Broadcast address', '—', { plain: true, note: 'none in ' + r.cidr }) : row('Broadcast address', r.broadcast),
+      row('Usable IP addresses', fmt(r.usable), { copy: String(r.usable), note: r.bits === 31 ? 'point-to-point, RFC 3021' : '' }),
+      row('First usable IP address', r.first),
+      row('Last usable IP address', r.last),
+      row('Address type', r.type, { plain: true, sep: true }),
+      row('Class (historic)', r.cls, { plain: true }),
+      row('IP in binary', binNode(r.ipBin, r.bits), { copy: r.ipBin }),
+      row('Mask in binary', binNode(r.maskBin, r.bits), { copy: r.maskBin }),
+    );
+    els.results.append(c);
+    return;
+  }
+
+  if (r.kind === 'mask6') {
+    const [c, rows] = card('IPv6 prefix length');
+    c.classList.add('v6');
+    rows.append(
+      row('Prefix length', r.cidr, { big: true }),
+      row('Prefix mask', r.mask),
+      row('Addresses', r.total, { copy: r.total.replace(/,/g, ''), note: r.totalPow }),
+    );
+    if (r.subnets64) rows.append(row('/64 subnets', r.subnets64, { copy: r.subnets64.replace(/,/g, '') }));
+    els.results.append(c);
+    return;
+  }
+
+  /* IPv6 address */
+  const [c, a] = card('IPv6 network information', r.implied ? 'no prefix given, shown as /128' : '');
+  c.classList.add('v6');
+  a.append(
+    row('IP entered', r.ip),
+    row('Expanded', r.expanded),
+    row('Prefix length', r.cidr, { big: true }),
+    row('Prefix mask', r.mask),
+    row('Network', r.prefix, { sep: true }),
+    row('First address', r.first),
+    row('Last address', r.last),
+    row('Addresses', r.total, { copy: r.total.replace(/,/g, ''), note: r.totalPow }),
+  );
+  if (r.subnets64) a.append(row('/64 subnets', r.subnets64, { copy: r.subnets64.replace(/,/g, '') }));
+  a.append(row('Address type', r.type, { plain: true, sep: true }));
+  if (r.mapped) a.append(row('Embedded IPv4', r.mapped));
+  a.append(row('IP in binary', bin6Node(r.binLines, r.bits), { copy: r.binLines.join(':') }));
+  els.results.append(c);
+}
+
+const V6REF = [
+  [128, 'single address'], [127, 'point-to-point link (RFC 6164)'], [126, 'point-to-point (older practice)'],
+  [112, 'sometimes used for links'], [64, 'one LAN / subnet (SLAAC needs /64)'], [60, 'small site, 16 subnets'],
+  [56, 'typical home or small-site delegation, 256 subnets'], [48, 'typical site / organisation, 65,536 subnets'],
+  [44, 'larger site'], [40, 'large organisation'], [32, 'minimum ISP / LIR allocation'], [29, 'larger LIR allocation'],
+];
+
+function refTable(v) {
+  const t = h('table', 'ref');
+  const tb = h('tbody');
+  if (v === 4) {
+    t.innerHTML = '<thead><tr><th>CIDR</th><th>Netmask</th><th>Wildcard</th><th>Usable</th></tr></thead>';
+    for (let b = 32; b >= 0; b--) {
+      const m = WM.maskOf(b);
+      const tr = h('tr');
+      tr.dataset.bits = b;
+      if (current && current.kind && current.v === 4 && current.bits === b) tr.className = 'hl';
+      tr.append(h('td', '', '/' + b), h('td', '', WM.toDotted(m)), h('td', 'm', WM.toDotted(~m >>> 0)), h('td', '', fmt(WM.usableCount(b))));
+      tb.append(tr);
+    }
+  } else {
+    t.innerHTML = '<thead><tr><th>Prefix</th><th>/64 subnets</th><th style="text-align:left">Typical use</th></tr></thead>';
+    for (const [b, use] of V6REF) {
+      const tr = h('tr');
+      tr.dataset.bits = b;
+      tr.dataset.v = 6;
+      if (current && current.bits === b && (current.kind === 'net6' || current.kind === 'mask6')) tr.className = 'hl';
+      tr.append(h('td', '', '/' + b), h('td', 'm', b <= 64 ? (2n ** BigInt(64 - b)).toLocaleString('en-US') : '—'), h('td', 'use', use));
+      tb.append(tr);
+    }
+  }
+  t.append(tb);
+  return t;
+}
+
+function openRef() {
+  const v = current && (current.kind === 'net6' || current.kind === 'mask6') ? 6 : current && (current.kind === 'net' || current.kind === 'mask') ? 4 : prefs.refV;
+  showRef(v);
+  els.ref.hidden = false;
+  els.refClose.focus();
+}
+function showRef(v) {
+  prefs.refV = v; saveJSON(PKEY, prefs);
+  els.refSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === v));
+  els.refBody.replaceChildren(refTable(v));
+}
+function closeRef() { els.ref.hidden = true; els.input.focus(); }
+
+function renderRecent() {
+  els.recent.hidden = recent.length === 0;
+  els.recent.replaceChildren(h('span', 'lbl', 'Recent'), ...recent.map(s => { const b = h('button', 'chip', s); b.type = 'button'; b.dataset.go = s; return b; }));
+}
+
+function applyTheme() {
+  const root = document.documentElement;
+  if (prefs.theme === 'auto') delete root.dataset.theme; else root.dataset.theme = prefs.theme;
+  els.themeBtn.innerHTML = ICON[prefs.theme === 'auto' ? 'auto' : prefs.theme === 'light' ? 'sun' : 'moon'];
+  els.themeBtn.title = `Theme: ${prefs.theme === 'auto' ? 'follow system' : prefs.theme} (click to change)`;
+}
+
+function update() {
+  current = WM.analyze(els.input.value);
+  try { localStorage.setItem(IKEY, els.input.value); } catch {}
+  renderResults();
+}
+
+function setInput(s) { els.input.value = s; els.input.focus(); update(); }
+
+function remember() {
+  const s = els.input.value.trim();
+  if (!s || current.kind === 'error' || current.kind === 'empty') return;
+  recent = [s, ...recent.filter(x => x !== s)].slice(0, 8);
+  saveJSON(RKEY, recent);
+  renderRecent();
+}
+
+let toastTimer;
+function toast(msg) {
+  els.toast.textContent = msg;
+  els.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => els.toast.classList.remove('show'), 1600);
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.append(ta); ta.select();
+    try { document.execCommand('copy'); } catch {}
+    ta.remove();
+  }
+  toast(`Copied ${t.length > 34 ? t.slice(0, 33) + '…' : t}`);
+}
+
+/* whatmask-style text block */
+function asText() {
+  const r = current;
+  const line = '-'.repeat(48);
+  const kv = (k, v) => `${(k + ' = ').padEnd(31, '.')}: ${v}`;
+  if (r.kind === 'mask') return [line, '       TCP/IP SUBNET MASK EQUIVALENTS', line,
+    kv('CIDR', r.cidr), kv('Netmask', r.netmask), kv('Netmask (hex)', r.hex), kv('Wildcard Bits', r.wildcard),
+    kv('Usable IP Addresses', fmt(r.usable))].join('\n');
+  if (r.kind === 'net') return [line, '           TCP/IP NETWORK INFORMATION', line,
+    kv('IP Entered', r.ip), kv('CIDR', r.cidr), kv('Netmask', r.netmask), kv('Netmask (hex)', r.hex),
+    kv('Wildcard Bits', r.wildcard), line, kv('Network Address', r.network), kv('Broadcast Address', r.broadcast),
+    kv('Usable IP Addresses', fmt(r.usable)), kv('First Usable IP Address', r.first), kv('Last Usable IP Address', r.last)].join('\n');
+  if (r.kind === 'net6') return [line, '           IPv6 NETWORK INFORMATION', line,
+    kv('IP Entered', r.ip), kv('Expanded', r.expanded), kv('Prefix Length', r.cidr), kv('Prefix Mask', r.mask), line,
+    kv('Network', r.prefix), kv('First Address', r.first), kv('Last Address', r.last), kv('Addresses', r.total),
+    kv('Address Type', r.type)].join('\n');
+  if (r.kind === 'mask6') return [line, '           IPv6 PREFIX LENGTH', line,
+    kv('Prefix Length', r.cidr), kv('Prefix Mask', r.mask), kv('Addresses', r.total)].join('\n');
+  return null;
+}
+
+/* ---------- wiring ---------- */
+els.form.addEventListener('submit', e => { e.preventDefault(); remember(); });
+els.input.addEventListener('input', update);
+els.input.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); setInput(''); } });
+els.results.addEventListener('click', e => {
+  const v = e.target.closest('[data-copy]');
+  if (v && v.dataset.copy) copyText(v.dataset.copy);
+});
+els.refBtn.addEventListener('click', () => (els.ref.hidden ? openRef() : closeRef()));
+els.refClose.addEventListener('click', closeRef);
+els.ref.addEventListener('mousedown', e => { if (e.target === els.ref) closeRef(); });
+els.refSeg.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) showRef(+b.dataset.v); });
+els.refBody.addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-bits]'); if (!tr) return;
+  const bits = tr.dataset.bits, six = tr.dataset.v === '6';
+  let cur = '';
+  if (current.kind === 'net' && !six) cur = current.ip;
+  if (current.kind === 'net6' && six) cur = current.ip;
+  closeRef();
+  setInput(cur ? `${cur}/${bits}` : '/' + bits);
+});
+els.recent.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) setInput(b.dataset.go); });
+els.themeBtn.addEventListener('click', () => {
+  prefs.theme = { auto: 'light', light: 'dark', dark: 'auto' }[prefs.theme] || 'auto';
+  saveJSON(PKEY, prefs); applyTheme();
+});
+els.menuBtn.addEventListener('click', () => { els.menu.hidden = !els.menu.hidden; });
+els.menu.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]')?.dataset.act; if (!a) return;
+  els.menu.hidden = true;
+  if (a === 'copy') { const t = asText(); if (t) copyText(t); else toast('Nothing to copy yet'); }
+  else if (a === 'clear') { recent = []; saveJSON(RKEY, recent); renderRecent(); }
+});
+document.addEventListener('mousedown', e => {
+  if (!els.menu.hidden && !els.menu.contains(e.target) && !els.menuBtn.contains(e.target)) els.menu.hidden = true;
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'F1') { e.preventDefault(); els.ref.hidden ? openRef() : closeRef(); return; }
+  if (e.key === 'Escape' && !els.ref.hidden) { closeRef(); return; }
+  if (e.key === 'Escape' && !els.menu.hidden) { els.menu.hidden = true; return; }
+  if (document.activeElement !== els.input && els.ref.hidden && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) els.input.focus();
+});
+addEventListener('storage', e => {
+  if (e.key === RKEY) { recent = loadJSON(RKEY, []); renderRecent(); }
+  else if (e.key === PKEY) { prefs = { ...prefs, ...loadJSON(PKEY, {}) }; applyTheme(); }
+});
+
+/* ---------- window size & position (for msedge --app=..., where --window-size is often ignored) ---------- */
+const WKEY = 'whatmask-app.v1.window';
+const DEFAULT_WIN = { w: 560, h: 760 };
+const isAppWindow = !window.locationbar.visible || matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches;
+if (isAppWindow) {
+  let win = null;
+  try { win = JSON.parse(localStorage.getItem(WKEY)); } catch {}
+  const w = win?.w >= 320 ? Math.min(win.w, screen.availWidth) : DEFAULT_WIN.w;
+  const hh = win?.h >= 320 ? Math.min(win.h, screen.availHeight) : DEFAULT_WIN.h;
+  try {
+    if (Math.abs(outerWidth - w) > 2 || Math.abs(outerHeight - hh) > 2) resizeTo(w, hh);
+    if (win && Number.isFinite(win.x) && Number.isFinite(win.y)) moveTo(win.x, win.y);
+  } catch {}
+  let lastPos = '';
+  const rememberWin = () => {
+    const cur = JSON.stringify({ w: outerWidth, h: outerHeight, x: screenX, y: screenY });
+    if (cur !== lastPos) { lastPos = cur; try { localStorage.setItem(WKEY, cur); } catch {} }
+  };
+  let rt;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(rememberWin, 400); });
+  setInterval(rememberWin, 2000);
+  addEventListener('beforeunload', rememberWin);
+}
+
+applyTheme();
+renderRecent();
+els.input.value = localStorage.getItem(IKEY) || '';
+update();
+els.input.focus();
+})();
+</script>
+</body>
+</html>

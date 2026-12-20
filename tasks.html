@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Tasks</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235a5bd8'/%3E%3Cpath d='M19 33l9 9 17-19' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f4f4f7; --surface:#fff; --surface-2:#f0f0f5; --hover:rgba(20,20,40,.055);
+  --text:#17171c; --muted:#6a6a78; --faint:#a3a3b0; --border:rgba(20,20,40,.09);
+  --accent:#5a5bd8; --accent-ink:#fff; --accent-soft:rgba(90,91,216,.12);
+  --danger:#d64545; --danger-soft:rgba(214,69,69,.11);
+  --shadow:0 1px 2px rgba(20,20,40,.04),0 6px 20px -12px rgba(20,20,40,.18);
+  --shadow-lg:0 14px 40px -10px rgba(20,20,40,.3),0 2px 6px rgba(20,20,40,.08);
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
+  --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+  --accent:#8b8dff; --accent-ink:#0f0f12; --accent-soft:rgba(139,141,255,.16);
+  --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px -12px rgba(0,0,0,.6);
+  --shadow-lg:0 16px 48px -8px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
+    --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+    --accent:#8b8dff; --accent-ink:#0f0f12; --accent-soft:rgba(139,141,255,.16);
+    --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px -12px rgba(0,0,0,.6);
+    --shadow-lg:0 16px 48px -8px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);
+    color-scheme:dark;
+  }
+}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:14.5px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+svg{display:block}
+::-webkit-scrollbar{width:12px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:var(--faint)}
+
+.app{max-width:680px;margin:0 auto;padding:26px 18px 90px}
+
+/* Header */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+h1{margin:0;font:650 28px/1.1 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em}
+.sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.sub .bad{color:var(--danger);font-weight:600}
+.actions{display:flex;align-items:center;gap:2px;position:relative}
+.icon-btn{width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s;flex:none}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn.sm{width:28px;height:28px;border-radius:8px}
+.icon-btn.sm svg{width:16px;height:16px}
+.icon-btn.active{color:var(--accent)}
+.icon-btn.danger:hover{color:var(--danger);background:var(--danger-soft)}
+.pill{height:30px;padding:0 11px 0 9px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--muted);font-size:12.5px;font-weight:550;display:flex;align-items:center;gap:6px;cursor:pointer;margin-right:4px;transition:color .15s,border-color .15s}
+.pill svg{width:15px;height:15px}
+.pill .lbl{display:grid}
+.pill .lbl>span{grid-area:1/1;text-align:left}
+.pill .lbl>.off{visibility:hidden}
+.pill:hover{color:var(--text)}
+.pill.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:var(--accent-soft)}
+
+/* Composer */
+.composer{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:5px 6px 5px 14px;transition:border-color .15s,box-shadow .15s}
+.composer:focus-within{border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 0 0 4px var(--accent-soft),var(--shadow)}
+.composer .row{display:flex;align-items:flex-end;gap:2px}
+.composer textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;resize:none;font:inherit;font-size:15px;color:inherit;padding:8px 0;line-height:1.45;max-height:220px;overflow-y:auto}
+.composer textarea::placeholder{color:var(--faint)}
+.composer .tools{display:flex;align-items:center;gap:2px;padding-bottom:1px}
+.add-btn{width:34px;height:34px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;cursor:pointer;transition:opacity .15s,transform .1s}
+.add-btn svg{width:18px;height:18px}
+.add-btn:active{transform:scale(.94)}
+.add-btn:disabled{opacity:.3;cursor:default}
+.composer .meta{display:none;align-items:center;gap:8px;padding:0 4px 6px 0;min-height:30px}
+.composer.has-date .meta{display:flex}
+/* hint sits outside the layout flow so focusing/blurring never shifts the list */
+.hint{position:absolute;right:10px;top:calc(100% + 5px);font-size:11px;color:var(--faint);white-space:nowrap;visibility:hidden;pointer-events:none}
+.composer:focus-within .hint{visibility:visible}
+kbd{font:inherit;font-size:10.5px;padding:1px 5px;border-radius:5px;border:1px solid var(--border);background:var(--surface-2);color:var(--muted)}
+
+/* Chip */
+.chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border:0;border-radius:999px;background:var(--surface-2);color:var(--muted);font-size:12px;font-weight:560;cursor:pointer;white-space:nowrap;transition:filter .15s}
+.chip:hover{filter:brightness(.96)}
+:root[data-theme=dark] .chip:hover{filter:brightness(1.2)}
+.chip svg{width:13px;height:13px}
+.chip.today,.chip.soon{background:var(--accent-soft);color:var(--accent)}
+.chip.overdue{background:var(--danger-soft);color:var(--danger)}
+.chip.past{opacity:.75}
+.chip .x{display:grid;place-items:center;margin-right:-4px;width:18px;height:18px;border-radius:50%}
+.chip .x:hover{background:var(--hover)}
+.chip .x svg{width:11px;height:11px}
+
+/* List */
+.list{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:flex-start;gap:8px;padding:10px 8px 10px 4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;transition:box-shadow .15s,opacity .2s,transform .2s}
+.item:hover{box-shadow:var(--shadow)}
+.item.new{animation:enter .28s ease-out}
+.item.dragging{opacity:.35;border-style:dashed}
+.grip{flex:none;width:16px;height:22px;display:grid;place-items:center;color:var(--faint);cursor:grab;opacity:0;transition:opacity .15s}
+.grip svg{width:14px;height:14px}
+.item:hover .grip{opacity:1}
+.grip.off,.list.sorted .grip{visibility:hidden}
+.check{flex:none;width:21px;height:21px;margin-top:1px;border-radius:50%;border:1.8px solid var(--faint);background:transparent;display:grid;place-items:center;color:transparent;cursor:pointer;padding:0;transition:border-color .15s,background .15s,color .15s}
+.check svg{width:12px;height:12px}
+.check:hover{border-color:var(--accent);color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.item.done .check{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Colours: a softly tinted card with a matching border and check ring */
+[data-color=red]{--tc:#e5484d} [data-color=orange]{--tc:#f2711c} [data-color=yellow]{--tc:#e0a800}
+[data-color=green]{--tc:#2f9e66} [data-color=blue]{--tc:#3b82f6} [data-color=purple]{--tc:#8b5cf6}
+.item[data-color]{background:color-mix(in srgb,var(--tc) 10%,var(--surface));border-color:color-mix(in srgb,var(--tc) 30%,transparent)}
+.list.done-list .item[data-color]{background:transparent;border-color:transparent}
+.list.done-list .item[data-color]:hover{background:color-mix(in srgb,var(--tc) 10%,var(--surface));border-color:color-mix(in srgb,var(--tc) 30%,transparent)}
+.item[data-color] .check{border-color:var(--tc)}
+.item[data-color] .check:hover{border-color:var(--tc);color:color-mix(in srgb,var(--tc) 55%,transparent)}
+.item.done[data-color] .check{background:var(--tc);border-color:var(--tc);color:#fff}
+.cdot{display:block;width:14px;height:14px;border-radius:50%;background:var(--tc)}
+.icon-btn.sm .cdot{width:12px;height:12px}
+.swatches{display:flex;gap:6px}
+.swatch{width:26px;height:26px;padding:0;border:0;border-radius:50%;background:var(--tc);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .1s}
+.swatch:hover{transform:scale(1.1)}
+.swatch svg{width:13px;height:13px;visibility:hidden}
+.swatch[aria-pressed=true]{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--tc)}
+.swatch[aria-pressed=true] svg{visibility:visible}
+.swatch.none{background:transparent;border:1.5px dashed var(--faint);color:var(--faint);--tc:var(--faint)}
+.swatch.none svg{visibility:visible}
+.swatch:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.item.completing .check{animation:pop .3s ease-out}
+.item.completing{opacity:.55}
+.body{flex:1;min-width:0;padding-top:1px;cursor:default}
+.title{overflow-wrap:anywhere}
+.notes{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:13px;margin-top:2px}
+.body a{color:var(--accent);text-underline-offset:2px}
+.body .meta{display:flex;gap:6px;margin-top:6px}
+.item.done .title{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--faint)}
+.item.done .notes{opacity:.7}
+.row-actions{display:flex;gap:1px;opacity:0;transition:opacity .15s;margin:-3px 0}
+.item:hover .row-actions,.item:focus-within .row-actions{opacity:1}
+textarea.edit{display:block;width:100%;border:0;outline:0;resize:none;font:inherit;color:inherit;background:var(--surface-2);border-radius:8px;padding:5px 8px;margin:-5px 0 -5px -8px;width:calc(100% + 8px);line-height:1.45;box-shadow:0 0 0 2px var(--accent-soft)}
+
+/* Empty */
+.empty{text-align:center;padding:56px 0 30px;color:var(--faint)}
+.empty svg{width:44px;height:44px;margin:0 auto 10px;color:var(--accent);opacity:.5}
+.empty b{display:block;color:var(--muted);font-weight:600;font-size:15px}
+.empty span{font-size:13px}
+
+/* Completed section */
+.done-section{margin-top:22px}
+.done-list{margin-top:8px}
+.done-head{display:flex;align-items:center;justify-content:space-between}
+.done-toggle{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;padding:6px 8px 6px 4px;border-radius:8px;cursor:pointer}
+.done-toggle:hover{color:var(--text);background:var(--hover)}
+.done-toggle svg{width:14px;height:14px;transition:transform .2s}
+.done-section.open .done-toggle svg{transform:rotate(90deg)}
+.count{background:var(--surface-2);padding:0 7px;border-radius:999px;font-size:11.5px;line-height:18px}
+.text-btn{border:0;background:transparent;color:var(--faint);font-size:12px;padding:5px 8px;border-radius:8px;cursor:pointer}
+.text-btn:hover{color:var(--danger);background:var(--danger-soft)}
+.done-section:not(.open) #doneList,.done-section:not(.open) .text-btn{display:none}
+.list.done-list .item{background:transparent;border-color:transparent}
+.list.done-list .item:hover{background:var(--surface);border-color:var(--border)}
+
+/* Popover + menu */
+.popover,.menu{position:fixed;z-index:50;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);animation:popin .14s ease-out}
+.popover{width:264px;padding:10px}
+.popover.color-pop{width:auto;padding:8px}
+.menu{position:absolute;top:40px;right:0;min-width:190px;padding:5px}
+[hidden]{display:none!important}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;background:var(--surface-2);border-radius:10px}
+.seg button{height:28px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:8px 0}
+.quick button{text-align:left;border:0;background:transparent;padding:7px 10px;border-radius:9px;cursor:pointer}
+.quick button:hover{background:var(--hover)}
+.quick button[aria-pressed=true]{background:var(--accent-soft)}
+.quick b{display:block;font-size:13px;font-weight:560}
+.quick small{display:block;font-size:11.5px;color:var(--muted)}
+.popover input[type=date]{width:100%;height:34px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--text);padding:0 10px;font:inherit;font-size:13.5px;outline:0}
+.popover input[type=date]:focus{border-color:var(--accent)}
+.pop-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.pop-foot .clear{border:0;background:transparent;color:var(--danger);font-size:12.5px;padding:6px 8px;border-radius:8px;cursor:pointer}
+.pop-foot .clear:hover{background:var(--danger-soft)}
+.pop-foot .ok{margin-left:auto;border:0;background:var(--accent);color:var(--accent-ink);font-size:12.5px;font-weight:600;padding:6px 14px;border-radius:8px;cursor:pointer}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:8px;font-size:13.5px;cursor:pointer}
+.menu button svg{width:16px;height:16px;color:var(--muted)}
+.menu button:hover{background:var(--hover)}
+.menu button.danger,.menu button.danger svg{color:var(--danger)}
+.menu hr{border:0;border-top:1px solid var(--border);margin:4px 2px}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,12px);opacity:0;visibility:hidden;display:flex;align-items:center;gap:10px;padding:7px 7px 7px 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);font-size:13px;transition:opacity .18s,transform .18s,visibility .18s;z-index:60;white-space:nowrap}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.toast button{border:0;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:12.5px;padding:5px 11px;border-radius:8px;cursor:pointer}
+
+@keyframes enter{from{opacity:0;transform:translateY(-6px)}}
+@keyframes pop{50%{transform:scale(1.2)}}
+@keyframes popin{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Tasks</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="actions">
+      <button class="pill" id="sortBtn" type="button"></button>
+      <button class="icon-btn" id="themeBtn" type="button"></button>
+      <button class="icon-btn" id="menuBtn" type="button" title="More" aria-haspopup="menu"></button>
+      <div class="menu" id="menu" role="menu" hidden>
+        <button type="button" data-act="export" role="menuitem"><span data-icon="download"></span>Export tasks…</button>
+        <button type="button" data-act="import" role="menuitem"><span data-icon="upload"></span>Import tasks…</button>
+        <hr>
+        <button type="button" data-act="clear" class="danger" role="menuitem"><span data-icon="trash"></span>Clear completed</button>
+      </div>
+    </div>
+  </header>
+
+  <form class="composer" id="composer" autocomplete="off">
+    <div class="row">
+      <textarea id="input" rows="1" placeholder="Add a task…" aria-label="New task"></textarea>
+      <div class="tools">
+        <button type="button" class="icon-btn" id="colorBtn" title="Colour" aria-haspopup="dialog"></button>
+        <button type="button" class="icon-btn" id="dateBtn" title="Add a date"></button>
+        <button type="submit" class="add-btn" id="addBtn" title="Add task (Enter)" disabled></button>
+      </div>
+    </div>
+    <div class="meta"><span id="draftChip"></span></div>
+    <span class="hint"><kbd>Enter</kbd> add &nbsp;·&nbsp; <kbd>Shift</kbd>+<kbd>Enter</kbd> new line</span>
+  </form>
+
+  <ul class="list" id="list"></ul>
+  <div class="empty" id="empty" hidden>
+    <span data-icon="bigcheck"></span>
+    <b>All clear</b>
+    <span>Add something above, or just enjoy the quiet.</span>
+  </div>
+
+  <section class="done-section" id="doneSection" hidden>
+    <div class="done-head">
+      <button class="done-toggle" id="doneToggle" type="button"><span data-icon="chev"></span>Completed <span class="count" id="doneCount"></span></button>
+      <button class="text-btn" id="clearDone" type="button">Clear all</button>
+    </div>
+    <ul class="list done-list" id="doneList"></ul>
+  </section>
+</div>
+
+<div class="popover" id="datePop" role="dialog" aria-label="Set date" hidden>
+  <div class="seg" id="kindSeg">
+    <button type="button" data-kind="due">Due</button>
+    <button type="button" data-kind="start">Start</button>
+    <button type="button" data-kind="on">On</button>
+  </div>
+  <div class="quick" id="quick">
+    <button type="button" data-q="today"><b>Today</b><small></small></button>
+    <button type="button" data-q="tomorrow"><b>Tomorrow</b><small></small></button>
+    <button type="button" data-q="weekend"><b>Weekend</b><small></small></button>
+    <button type="button" data-q="nextweek"><b>Next week</b><small></small></button>
+  </div>
+  <input type="date" id="dateInput" aria-label="Pick a date">
+  <div class="pop-foot">
+    <button type="button" class="clear" id="popClear">Remove date</button>
+    <button type="button" class="ok" id="popOk">Done</button>
+  </div>
+</div>
+
+<div class="popover color-pop" id="colorPop" role="dialog" aria-label="Set colour" hidden>
+  <div class="swatches" id="swatches"></div>
+</div>
+
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="toastUndo">Undo</button></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- config ---------- */
+const LOCALE = 'en-GB';                 // date formatting (weekday, day month)
+const KEY  = 'tasks-app.v1.tasks';      // file:// pages share one localStorage, so keys are namespaced
+const PKEY = 'tasks-app.v1.prefs';
+const KINDS = { due: 'Due', start: 'Start', on: '' };
+const COLORS = { red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', blue: 'Blue', purple: 'Purple' };
+
+/* ---------- icons ---------- */
+const sv = (p, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  cal: sv('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4"/>'),
+  check: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 3),
+  trash: sv('<path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7M9.5 7V4.5h5V7"/>'),
+  edit: sv('<path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>'),
+  grip: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
+  x: sv('<path d="M7 7l10 10M17 7L7 17"/>', 2.2),
+  chev: sv('<path d="M9 6l6 6-6 6"/>', 2.2),
+  up: sv('<path d="M12 19V6M6 11.5L12 5.5l6 6"/>', 2.2),
+  sun: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>'),
+  moon: sv('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+  auto: sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>'),
+  sort: sv('<path d="M7 4v16M3.5 16.5L7 20l3.5-3.5M13 6h8M13 11h6M13 16h4"/>'),
+  hand: sv('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>', 2),
+  more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>',
+  download: sv('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>'),
+  upload: sv('<path d="M12 16V5M7 9.5l5-5 5 5M5 20h14"/>'),
+  palette: sv('<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.1 0 1.8-.7 1.8-1.6 0-1-.8-1.5-.8-2.4 0-1 .8-1.8 1.9-1.8h2.1c2.1 0 3.5-1.5 3.5-3.6 0-4.3-3.9-7.6-8.5-7.6z"/><circle cx="7.6" cy="11.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="7.9" r="1.1" fill="currentColor" stroke="none"/>'),
+  slash: sv('<path d="M7 17L17 7"/>', 2.2),
+  bigcheck: sv('<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/>', 1.4),
+};
+document.querySelectorAll('[data-icon]').forEach(el => el.outerHTML = ICON[el.dataset.icon]);
+
+const $ = s => document.querySelector(s);
+const els = {
+  sub: $('#sub'), form: $('#composer'), input: $('#input'), dateBtn: $('#dateBtn'), addBtn: $('#addBtn'),
+  draftChip: $('#draftChip'), list: $('#list'), empty: $('#empty'),
+  doneSection: $('#doneSection'), doneList: $('#doneList'), doneToggle: $('#doneToggle'), doneCount: $('#doneCount'), clearDone: $('#clearDone'),
+  sortBtn: $('#sortBtn'), themeBtn: $('#themeBtn'), menuBtn: $('#menuBtn'), menu: $('#menu'),
+  pop: $('#datePop'), kindSeg: $('#kindSeg'), quick: $('#quick'), dateInput: $('#dateInput'), popClear: $('#popClear'), popOk: $('#popOk'),
+  colorBtn: $('#colorBtn'), cpop: $('#colorPop'), swatches: $('#swatches'),
+  toast: $('#toast'), toastMsg: $('#toastMsg'), toastUndo: $('#toastUndo'), importFile: $('#importFile'),
+};
+els.dateBtn.innerHTML = ICON.cal;
+els.addBtn.innerHTML = ICON.up;
+els.menuBtn.innerHTML = ICON.more;
+
+/* ---------- dates ---------- */
+const pad = n => String(n).padStart(2, '0');
+const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const diffDays = s => Math.round((fromISO(s) - today()) / 864e5);
+const nextWeekday = wd => { const t = today(); let n = (wd - t.getDay() + 7) % 7; if (n === 0) n = 7; return addDays(t, n); };
+const QUICK = {
+  today: () => today(),
+  tomorrow: () => addDays(today(), 1),
+  weekend: () => { const t = today(); return t.getDay() === 6 || t.getDay() === 0 ? t : nextWeekday(6); },
+  nextweek: () => nextWeekday(1),
+};
+const shortDate = d => d.toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', ...(d.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) });
+const longDate = s => fromISO(s).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+function relDay(s) {
+  const n = diffDays(s), d = fromISO(s);
+  if (n === 0) return 'today';
+  if (n === 1) return 'tomorrow';
+  if (n === -1) return 'yesterday';
+  if (n > 1 && n < 7) return d.toLocaleDateString(LOCALE, { weekday: 'long' });
+  return shortDate(d);
+}
+function chipLabel(date, kind) {
+  const r = relDay(date), k = KINDS[kind] ?? '';
+  return k ? `${k} ${r}` : r.charAt(0).toUpperCase() + r.slice(1);
+}
+function chipState(t) {
+  if (!t.date || t.done) return '';
+  const n = diffDays(t.date);
+  if (n < 0) return t.kind === 'due' ? 'overdue' : 'past';
+  if (n === 0) return 'today';
+  if (n === 1) return 'soon';
+  return '';
+}
+
+/* ---------- state ---------- */
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function normalize(r) {
+  if (!r || typeof r.text !== 'string' || !r.text.trim()) return null;
+  return {
+    id: String(r.id || uid()),
+    text: r.text,
+    done: !!r.done,
+    date: /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : null,
+    kind: Object.hasOwn(KINDS, r.kind) ? r.kind : 'due',
+    color: Object.hasOwn(COLORS, r.color) ? r.color : null,
+    created: +r.created || Date.now(),
+    completedAt: r.completedAt ? +r.completedAt : null,
+  };
+}
+function load() {
+  try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v.map(normalize).filter(Boolean) : []; }
+  catch { return []; }
+}
+function loadPrefs() {
+  const d = { theme: 'auto', sort: 'manual', showDone: false };
+  try { return { ...d, ...JSON.parse(localStorage.getItem(PKEY) || '{}') }; } catch { return d; }
+}
+let tasks = load();
+let prefs = loadPrefs();
+let draft = { date: null, kind: 'due', color: null };
+let justAdded = null;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(tasks)); } catch { toast('Could not save, storage unavailable'); } };
+const savePrefs = () => { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch {} };
+const find = id => tasks.find(t => t.id === id);
+
+/* ---------- rendering ---------- */
+const URL_RE = /\bhttps?:\/\/[^\s<>"']+/g;
+function linkify(el, text) {
+  let last = 0;
+  for (const m of text.matchAll(URL_RE)) {
+    const url = m[0].replace(/[).,;:!?\]]+$/, '');
+    el.append(text.slice(last, m.index));
+    const a = document.createElement('a');
+    a.href = url; a.textContent = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    el.append(a);
+    last = m.index + url.length;
+  }
+  el.append(text.slice(last));
+}
+
+function makeChip(date, kind, state, removable) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'chip' + (state ? ' ' + state : '');
+  b.title = longDate(date);
+  b.innerHTML = ICON.cal;
+  const s = document.createElement('span');
+  s.textContent = chipLabel(date, kind);
+  b.append(s);
+  if (removable) {
+    const x = document.createElement('span');
+    x.className = 'x'; x.dataset.act = 'clear-date'; x.title = 'Remove date'; x.innerHTML = ICON.x;
+    b.append(x);
+  }
+  return b;
+}
+
+const colorIcon = c => c ? `<span class="cdot" data-color="${c}"></span>` : ICON.palette;
+
+function itemEl(t) {
+  const li = document.createElement('li');
+  li.className = 'item' + (t.done ? ' done' : '') + (t.id === justAdded ? ' new' : '');
+  li.dataset.id = t.id;
+  if (t.color) li.dataset.color = t.color;
+  li.innerHTML =
+    `<span class="grip${t.done ? ' off' : ''}" title="Drag to reorder">${ICON.grip}</span>` +
+    `<button class="check" type="button" title="${t.done ? 'Mark as not done' : 'Mark as done'}" aria-label="${t.done ? 'Mark as not done' : 'Mark as done'}">${ICON.check}</button>` +
+    `<div class="body"><div class="title"></div></div>` +
+    `<div class="row-actions">` +
+      `<button class="icon-btn sm" type="button" data-act="color" title="${t.color ? 'Colour: ' + COLORS[t.color] : 'Add a colour'}">${colorIcon(t.color)}</button>` +
+      (t.date ? '' : `<button class="icon-btn sm" type="button" data-act="date" title="Add a date">${ICON.cal}</button>`) +
+      `<button class="icon-btn sm" type="button" data-act="edit" title="Edit (or double-click)">${ICON.edit}</button>` +
+      `<button class="icon-btn sm danger" type="button" data-act="delete" title="Delete">${ICON.trash}</button>` +
+    `</div>`;
+  const body = li.querySelector('.body');
+  const [first, ...rest] = t.text.split('\n');
+  linkify(body.firstChild, first);
+  const notes = rest.join('\n').replace(/^\n+|\s+$/g, '');
+  if (notes) { const n = document.createElement('div'); n.className = 'notes'; linkify(n, notes); body.append(n); }
+  if (t.date) { const m = document.createElement('div'); m.className = 'meta'; m.append(makeChip(t.date, t.kind, chipState(t))); body.append(m); }
+  return li;
+}
+
+function byDate(a, b) {
+  if (a.date && b.date) return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+  return a.date ? -1 : b.date ? 1 : 0;   // undated last; Array#sort is stable, manual order kept within ties
+}
+
+function render() {
+  const active = tasks.filter(t => !t.done);
+  const shown = prefs.sort === 'date' ? [...active].sort(byDate) : active;
+  els.list.replaceChildren(...shown.map(itemEl));
+  els.list.classList.toggle('sorted', prefs.sort === 'date');
+
+  const done = tasks.filter(t => t.done).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+  els.doneList.replaceChildren(...done.map(itemEl));
+  els.doneSection.hidden = done.length === 0;
+  els.doneSection.classList.toggle('open', !!prefs.showDone);
+  els.doneCount.textContent = done.length;
+  els.empty.hidden = active.length > 0;
+  justAdded = null;
+
+  // header
+  const overdue = active.filter(t => t.date && t.kind === 'due' && diffDays(t.date) < 0).length;
+  const dueToday = active.filter(t => t.date && diffDays(t.date) === 0).length;
+  els.sub.textContent = new Date().toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }) + ` · ${active.length} open`;
+  if (dueToday) els.sub.append(` · ${dueToday} today`);
+  if (overdue) { els.sub.append(' · '); const b = document.createElement('span'); b.className = 'bad'; b.textContent = `${overdue} overdue`; els.sub.append(b); }
+  document.title = active.length ? `Tasks (${active.length})` : 'Tasks';
+
+  // both labels sit in the same grid cell, the inactive one invisible, so the button keeps one width
+  const sortedByDate = prefs.sort === 'date';
+  els.sortBtn.innerHTML = (sortedByDate ? ICON.sort : ICON.hand) +
+    `<span class="lbl"><span${sortedByDate ? '' : ' class="off"'}>By date</span><span${sortedByDate ? ' class="off"' : ''}>Manual</span></span>`;
+  els.sortBtn.classList.toggle('on', sortedByDate);
+  els.sortBtn.title = sortedByDate ? 'Sorted by date (click for manual order)' : 'Manual order, drag to rearrange (click to sort by date)';
+}
+
+function renderDraft() {
+  els.draftChip.replaceChildren(...(draft.date ? [makeChip(draft.date, draft.kind, chipState(draft), true)] : []));
+  els.form.classList.toggle('has-date', !!draft.date);
+  els.dateBtn.classList.toggle('active', !!draft.date);
+  els.colorBtn.innerHTML = colorIcon(draft.color);
+  els.colorBtn.title = draft.color ? `Colour: ${COLORS[draft.color]}` : 'Add a colour';
+}
+
+function applyTheme() {
+  const r = document.documentElement;
+  if (prefs.theme === 'auto') delete r.dataset.theme; else r.dataset.theme = prefs.theme;
+  els.themeBtn.innerHTML = ICON[prefs.theme === 'auto' ? 'auto' : prefs.theme === 'light' ? 'sun' : 'moon'];
+  els.themeBtn.title = `Theme: ${prefs.theme === 'auto' ? 'follow system' : prefs.theme} (click to change)`;
+}
+
+/* ---------- actions ---------- */
+function autosize(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 220) + 'px'; }
+const updateAddBtn = () => { els.addBtn.disabled = !els.input.value.trim(); };
+
+function addFromInput() {
+  const text = els.input.value.trim();
+  if (!text) return;
+  const t = normalize({ id: uid(), text, date: draft.date, kind: draft.kind, color: draft.color });
+  tasks.unshift(t);
+  justAdded = t.id;
+  save();
+  els.input.value = '';
+  draft = { date: null, kind: 'due', color: null };
+  renderDraft(); autosize(els.input); updateAddBtn(); render();
+}
+
+function toggle(id, li) {
+  const t = find(id); if (!t) return;
+  t.done = !t.done;
+  t.completedAt = t.done ? Date.now() : null;
+  save();
+  if (t.done && li) { li.classList.add('done', 'completing'); setTimeout(render, 320); }
+  else render();
+}
+
+function removeTask(id) {
+  const i = tasks.findIndex(t => t.id === id); if (i < 0) return;
+  const [t] = tasks.splice(i, 1);
+  save(); render();
+  toast('Task deleted', () => { tasks.splice(Math.min(i, tasks.length), 0, t); save(); render(); });
+}
+
+function clearDone() {
+  const n = tasks.filter(t => t.done).length;
+  if (!n) return toast('No completed tasks');
+  const snapshot = tasks.slice();
+  tasks = tasks.filter(t => !t.done);
+  save(); render();
+  toast(`Cleared ${n} completed`, () => { tasks = snapshot; save(); render(); });
+}
+
+function startEdit(li, t) {
+  const body = li.querySelector('.body');
+  const ta = document.createElement('textarea');
+  ta.className = 'edit'; ta.rows = 1; ta.value = t.text;
+  body.replaceChildren(ta);
+  autosize(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  let finished = false;
+  const finish = keep => {
+    if (finished) return; finished = true;
+    if (keep) {
+      const v = ta.value.trim();
+      if (!v) return removeTask(t.id);
+      if (v !== t.text) { t.text = v; save(); }
+    }
+    render();
+  };
+  ta.addEventListener('input', () => autosize(ta));
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); finish(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
+  });
+  ta.addEventListener('blur', () => finish(true));
+}
+
+/* ---------- toast ---------- */
+let toastTimer, undoFn = null;
+function toast(msg, undo) {
+  els.toastMsg.textContent = msg;
+  undoFn = undo || null;
+  els.toastUndo.hidden = !undo;
+  els.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, undo ? 6000 : 2500);
+}
+function hideToast() { els.toast.classList.remove('show'); undoFn = null; }
+els.toastUndo.addEventListener('click', () => { const f = undoFn; hideToast(); f && f(); });
+
+/* ---------- date popover ---------- */
+const pop = { state: null, onChange: null, anchor: null, returnFocus: null };
+function openPop(anchor, state, onChange, returnFocus) {
+  if (!els.pop.hidden && pop.anchor === anchor) return closePop();
+  els.menu.hidden = true;
+  closeColorPop(false);
+  Object.assign(pop, { anchor, state: { ...state }, onChange, returnFocus });
+  syncPop();
+  els.pop.hidden = false;
+  placePop(els.pop, anchor);
+}
+function placePop(el, anchor) {
+  const r = anchor.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, m = 8;
+  let top = r.bottom + 6;
+  if (top + h > innerHeight - m && r.top - h - 6 > m) top = r.top - h - 6;
+  el.style.left = Math.max(m, Math.min(r.right - w, innerWidth - w - m, r.left)) + 'px';
+  el.style.top = Math.max(m, top) + 'px';
+}
+function syncPop() {
+  const s = pop.state;
+  els.kindSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === s.kind));
+  els.quick.querySelectorAll('button').forEach(b => {
+    const d = QUICK[b.dataset.q]();
+    b.querySelector('small').textContent = shortDate(d);
+    b.setAttribute('aria-pressed', s.date === toISO(d));
+  });
+  els.dateInput.value = s.date || '';
+  els.popClear.style.visibility = s.date ? 'visible' : 'hidden';
+}
+function commitPop(close) {
+  pop.onChange({ ...pop.state });
+  if (close) closePop(); else syncPop();
+}
+function closePop() {
+  if (els.pop.hidden) return;
+  els.pop.hidden = true;
+  pop.anchor = null;
+  if (pop.returnFocus) pop.returnFocus.focus();
+}
+els.kindSeg.addEventListener('click', e => {
+  const b = e.target.closest('[data-kind]'); if (!b) return;
+  pop.state.kind = b.dataset.kind; commitPop(false);
+});
+els.quick.addEventListener('click', e => {
+  const b = e.target.closest('[data-q]'); if (!b) return;
+  pop.state.date = toISO(QUICK[b.dataset.q]()); commitPop(true);
+});
+els.dateInput.addEventListener('change', () => { pop.state.date = els.dateInput.value || null; commitPop(false); });
+els.dateInput.addEventListener('click', () => { try { els.dateInput.showPicker(); } catch {} });
+els.dateInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); closePop(); } });
+els.popClear.addEventListener('click', () => { pop.state.date = null; commitPop(true); });
+els.popOk.addEventListener('click', closePop);
+
+/* ---------- colour popover ---------- */
+els.swatches.innerHTML =
+  `<button type="button" class="swatch none" aria-label="No colour" title="No colour">${ICON.slash}</button>` +
+  Object.entries(COLORS).map(([c, name]) =>
+    `<button type="button" class="swatch" data-color="${c}" aria-label="${name}" title="${name}">${ICON.check}</button>`).join('');
+const cpop = { anchor: null, onPick: null, returnFocus: null };
+function openColorPop(anchor, current, onPick, returnFocus) {
+  if (!els.cpop.hidden && cpop.anchor === anchor) return closeColorPop();
+  pop.returnFocus = null; closePop(); els.menu.hidden = true;
+  Object.assign(cpop, { anchor, onPick, returnFocus });
+  els.swatches.querySelectorAll('.swatch').forEach(b => b.setAttribute('aria-pressed', (b.dataset.color || null) === (current || null)));
+  els.cpop.hidden = false;
+  placePop(els.cpop, anchor);
+}
+function closeColorPop(restoreFocus = true) {
+  if (els.cpop.hidden) return;
+  els.cpop.hidden = true;
+  cpop.anchor = null;
+  if (restoreFocus && cpop.returnFocus) cpop.returnFocus.focus();
+}
+els.swatches.addEventListener('click', e => {
+  const b = e.target.closest('.swatch'); if (!b) return;
+  cpop.onPick(b.dataset.color || null);
+  closeColorPop();
+});
+// arrow keys move between swatches
+els.swatches.addEventListener('keydown', e => {
+  const all = [...els.swatches.children], i = all.indexOf(document.activeElement);
+  if (i < 0) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); all[(i + 1) % all.length].focus(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); all[(i - 1 + all.length) % all.length].focus(); }
+});
+
+/* ---------- wiring: composer ---------- */
+els.form.addEventListener('submit', e => { e.preventDefault(); addFromInput(); els.input.focus(); });
+els.input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); addFromInput(); }
+  else if (e.key === 'Escape' && els.pop.hidden) els.input.blur();
+});
+els.input.addEventListener('input', () => { autosize(els.input); updateAddBtn(); });
+const openDraftPop = anchor => openPop(anchor, draft, s => { draft = s; renderDraft(); }, els.input);
+els.dateBtn.addEventListener('click', () => openDraftPop(els.dateBtn));
+els.colorBtn.addEventListener('click', () => openColorPop(els.colorBtn, draft.color, c => { draft.color = c; renderDraft(); }, els.input));
+els.draftChip.addEventListener('click', e => {
+  if (e.target.closest('[data-act="clear-date"]')) { draft.date = null; renderDraft(); closePop(); els.input.focus(); return; }
+  const chip = e.target.closest('.chip'); if (chip) openDraftPop(chip);
+});
+
+/* ---------- wiring: lists ---------- */
+function onListClick(e) {
+  const li = e.target.closest('.item'); if (!li) return;
+  const t = find(li.dataset.id); if (!t) return;
+  if (e.target.closest('.check')) return toggle(t.id, li);
+  const act = e.target.closest('[data-act]')?.dataset.act;
+  if (act === 'delete') return removeTask(t.id);
+  if (act === 'edit') return startEdit(li, t);
+  if (act === 'color') return openColorPop(e.target.closest('[data-act]'), t.color, c => { t.color = c; save(); render(); });
+  const anchor = e.target.closest('[data-act="date"], .chip');
+  if (anchor) openPop(anchor, t, s => { t.date = s.date; t.kind = s.kind; save(); render(); });
+}
+function onListDblClick(e) {
+  if (e.target.closest('a, .chip, button, textarea')) return;
+  const li = e.target.closest('.item'); if (!li || !e.target.closest('.body')) return;
+  const t = find(li.dataset.id); if (t) { getSelection()?.removeAllRanges(); startEdit(li, t); }
+}
+for (const l of [els.list, els.doneList]) {
+  l.addEventListener('click', onListClick);
+  l.addEventListener('dblclick', onListDblClick);
+}
+
+// drag & drop reordering (grip only, so text stays selectable)
+let dragId = null;
+els.list.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.grip');
+  if (g && prefs.sort === 'manual') g.closest('.item').draggable = true;
+});
+document.addEventListener('pointerup', () => {
+  if (!dragId) els.list.querySelectorAll('.item[draggable="true"]').forEach(li => li.draggable = false);
+});
+els.list.addEventListener('dragstart', e => {
+  const li = e.target.closest('.item'); if (!li) return;
+  dragId = li.dataset.id;
+  e.dataTransfer.effectAllowed = 'move';
+  try { e.dataTransfer.setData('text/plain', ''); } catch {}
+  requestAnimationFrame(() => li.classList.add('dragging'));
+});
+els.list.addEventListener('dragover', e => {
+  if (!dragId) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  const li = els.list.querySelector(`.item[data-id="${CSS.escape(dragId)}"]`);
+  let after = null;
+  for (const el of els.list.querySelectorAll('.item')) {
+    if (el === li) continue;
+    const r = el.getBoundingClientRect();
+    if (e.clientY < r.top + r.height / 2) { after = el; break; }
+  }
+  if (after === null) { if (els.list.lastElementChild !== li) els.list.appendChild(li); }
+  else if (after.previousElementSibling !== li) els.list.insertBefore(li, after);
+});
+els.list.addEventListener('drop', e => { if (dragId) e.preventDefault(); });
+els.list.addEventListener('dragend', () => {
+  if (!dragId) return;
+  dragId = null;
+  const order = [...els.list.children].map(li => li.dataset.id);
+  const map = new Map(tasks.map(t => [t.id, t]));
+  const ordered = order.map(id => map.get(id)).filter(Boolean);
+  const set = new Set(order);
+  tasks = [...ordered, ...tasks.filter(t => !set.has(t.id))];
+  save(); render();
+});
+
+/* ---------- wiring: header ---------- */
+els.sortBtn.addEventListener('click', () => { prefs.sort = prefs.sort === 'date' ? 'manual' : 'date'; savePrefs(); render(); });
+els.themeBtn.addEventListener('click', () => {
+  prefs.theme = { auto: 'light', light: 'dark', dark: 'auto' }[prefs.theme] || 'auto';
+  savePrefs(); applyTheme();
+});
+els.doneToggle.addEventListener('click', () => { prefs.showDone = !prefs.showDone; savePrefs(); render(); });
+els.clearDone.addEventListener('click', clearDone);
+els.menuBtn.addEventListener('click', () => { closePop(); els.menu.hidden = !els.menu.hidden; });
+els.menu.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]')?.dataset.act; if (!a) return;
+  els.menu.hidden = true;
+  if (a === 'export') exportJSON();
+  else if (a === 'import') els.importFile.click();
+  else if (a === 'clear') clearDone();
+});
+
+function exportJSON() {
+  const data = { app: 'tasks', version: 1, exported: new Date().toISOString(), tasks };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  a.download = `tasks-${toISO(new Date())}.json`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+els.importFile.addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    const arr = Array.isArray(data) ? data : data.tasks;
+    if (!Array.isArray(arr)) throw new Error();
+    const have = new Set(tasks.map(t => t.id));
+    let n = 0;
+    for (const raw of arr) {
+      const t = normalize(raw);
+      if (!t || have.has(t.id)) continue;
+      tasks.push(t); have.add(t.id); n++;
+    }
+    save(); render();
+    toast(n ? `Imported ${n} task${n > 1 ? 's' : ''}` : 'Nothing new to import');
+  } catch { toast("That file doesn't look like a tasks export"); }
+});
+
+/* ---------- global ---------- */
+document.addEventListener('mousedown', e => {
+  if (!els.pop.hidden && !els.pop.contains(e.target) && !(pop.anchor && pop.anchor.contains(e.target))) {
+    pop.returnFocus = null; closePop();
+  }
+  if (!els.cpop.hidden && !els.cpop.contains(e.target) && !(cpop.anchor && cpop.anchor.contains(e.target))) closeColorPop(false);
+  if (!els.menu.hidden && !els.menu.contains(e.target) && !els.menuBtn.contains(e.target)) els.menu.hidden = true;
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (!els.pop.hidden) { closePop(); return; }
+    if (!els.cpop.hidden) { closeColorPop(); return; }
+    if (!els.menu.hidden) { els.menu.hidden = true; return; }
+  }
+  const tag = document.activeElement?.tagName;
+  const typing = tag === 'INPUT' || tag === 'TEXTAREA';
+  if (typing || e.altKey || e.metaKey) return;
+  if (!e.ctrlKey && (e.key === '/' || e.key === 'n')) { e.preventDefault(); els.input.focus(); }
+  else if (e.ctrlKey && e.key.toLowerCase() === 'z' && undoFn) { e.preventDefault(); els.toastUndo.click(); }
+});
+addEventListener('resize', () => { closePop(); closeColorPop(false); });
+addEventListener('storage', e => {
+  if (e.key === KEY) { tasks = load(); render(); }
+  else if (e.key === PKEY) { prefs = loadPrefs(); applyTheme(); render(); }
+});
+// refresh relative dates ("today", "tomorrow", overdue) when the day rolls over
+let lastDay = toISO(new Date());
+const checkDay = () => { const d = toISO(new Date()); if (d !== lastDay) { lastDay = d; render(); renderDraft(); } };
+setInterval(checkDay, 60000);
+addEventListener('focus', checkDay);
+
+/* ---------- window size & position (for msedge --app=..., where --window-size is often ignored) ---------- */
+// Only in an app/popup window (no address bar); in a normal tab resizeTo is blocked anyway.
+const WKEY = 'tasks-app.v1.window';
+const DEFAULT_WIN = { w: 480, h: 760 };
+const isAppWindow = !window.locationbar.visible || matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches;
+if (isAppWindow) {
+  let win = null;
+  try { win = JSON.parse(localStorage.getItem(WKEY)); } catch {}
+  const w = win?.w >= 320 ? Math.min(win.w, screen.availWidth) : DEFAULT_WIN.w;
+  const h = win?.h >= 320 ? Math.min(win.h, screen.availHeight) : DEFAULT_WIN.h;
+  try {
+    if (Math.abs(outerWidth - w) > 2 || Math.abs(outerHeight - h) > 2) resizeTo(w, h);
+    if (win && Number.isFinite(win.x) && Number.isFinite(win.y)) moveTo(win.x, win.y);
+  } catch {}
+  let lastPos = '';
+  const remember = () => {
+    const cur = JSON.stringify({ w: outerWidth, h: outerHeight, x: screenX, y: screenY });
+    if (cur !== lastPos) { lastPos = cur; try { localStorage.setItem(WKEY, cur); } catch {} }
+  };
+  let rt;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(remember, 400); });
+  setInterval(remember, 2000);            // there is no "move" event, so poll the position cheaply
+  addEventListener('beforeunload', remember);
+}
+
+applyTheme();
+render();
+renderDraft();
+els.input.focus();
+})();
+</script>
+</body>
+</html>

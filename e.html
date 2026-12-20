@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>e</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e9384'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-style='italic' font-weight='700' font-size='44' fill='white'%3Ee%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f4f4f7; --surface:#fff; --surface-2:#f0f0f5; --hover:rgba(20,20,40,.055);
+  --text:#17171c; --muted:#6a6a78; --faint:#a3a3b0; --border:rgba(20,20,40,.09);
+  --accent:#0e9384; --accent-ink:#fff; --accent-soft:rgba(14,147,132,.12);
+  --danger:#d64545; --danger-soft:rgba(214,69,69,.11);
+  --shadow:0 1px 2px rgba(20,20,40,.04),0 6px 20px -12px rgba(20,20,40,.18);
+  --shadow-lg:0 14px 40px -10px rgba(20,20,40,.3),0 2px 6px rgba(20,20,40,.08);
+  --mono:"Cascadia Mono","Cascadia Code","SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
+  --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+  --accent:#3fd0bd; --accent-ink:#0f0f12; --accent-soft:rgba(63,208,189,.15);
+  --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px -12px rgba(0,0,0,.6);
+  --shadow-lg:0 16px 48px -8px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
+    --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+    --accent:#3fd0bd; --accent-ink:#0f0f12; --accent-soft:rgba(63,208,189,.15);
+    --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px -12px rgba(0,0,0,.6);
+    --shadow-lg:0 16px 48px -8px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);
+    color-scheme:dark;
+  }
+}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text)}
+body{font:14.5px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+svg{display:block}
+::-webkit-scrollbar{width:12px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:var(--faint)}
+[hidden]{display:none!important}
+
+.app{max-width:720px;height:100%;margin:0 auto;padding:22px 18px 18px;display:flex;flex-direction:column}
+
+/* Header */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px;flex:none}
+h1{margin:0;font:italic 700 30px/1 Georgia,"Times New Roman",serif;letter-spacing:-.01em;color:var(--accent)}
+.sub{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.actions{display:flex;align-items:center;gap:2px;position:relative}
+.icon-btn{width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s;flex:none}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn.sm{width:28px;height:28px;border-radius:8px}
+.icon-btn.sm svg{width:15px;height:15px}
+.icon-btn.active{color:var(--accent);background:var(--accent-soft)}
+
+/* Options bar */
+.opts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px;flex:none}
+.seg{display:inline-grid;grid-auto-flow:column;gap:2px;padding:3px;background:var(--surface-2);border-radius:10px}
+.seg button{height:26px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.toggle{height:32px;padding:0 11px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+.toggle:hover{color:var(--text)}
+.toggle[aria-pressed=true]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:var(--accent-soft)}
+.stepper{display:inline-flex;align-items:center;height:32px;border:1px solid var(--border);border-radius:999px;background:var(--surface);padding:0 3px;font-size:12.5px;color:var(--muted);font-weight:600}
+.stepper.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:var(--accent-soft)}
+.stepper button{width:24px;height:24px;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;display:grid;place-items:center}
+.stepper button:hover{background:var(--hover)}
+.stepper button svg{width:13px;height:13px}
+.stepper span{min-width:52px;text-align:center;cursor:pointer}
+
+/* History tape */
+.tape{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:2px 2px 8px;margin:0 -2px}
+.tape-inner{margin-top:auto;display:flex;flex-direction:column;gap:2px}
+.entry{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 14px;padding:7px 10px;border-radius:10px;cursor:pointer;transition:background .12s}
+.entry:hover{background:var(--hover)}
+.entry .ex{font:13.5px/1.4 var(--mono);color:var(--muted);overflow-wrap:anywhere;min-width:0}
+.entry .ex .flags{color:var(--accent);opacity:.85}
+.entry .res{font:600 16px/1.35 var(--mono);text-align:right;overflow-wrap:anywhere;max-width:100%;justify-self:end;grid-column:1/-1;border-radius:6px;padding:0 4px;margin-right:-4px}
+.entry .res:hover{background:var(--accent-soft);color:var(--accent)}
+.entry .warn{grid-column:1/-1;justify-self:end;font-size:11.5px;color:var(--muted)}
+.entry.new{animation:enter .25s ease-out}
+.empty{margin:auto 0 0;text-align:center;padding:30px 10px 26px;color:var(--faint)}
+.empty .big{font:italic 700 54px/1 Georgia,serif;color:var(--accent);opacity:.45}
+.empty b{display:block;color:var(--muted);font-weight:600;font-size:15px;margin-top:6px}
+.empty code{font:12.5px var(--mono);background:var(--surface-2);padding:1px 6px;border-radius:5px;color:var(--muted);cursor:pointer}
+.empty .ex-list{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
+
+/* Variables */
+.vars{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 8px;flex:none}
+.var{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 4px 0 9px;border:0;border-radius:999px;background:var(--surface-2);color:var(--muted);font:12px var(--mono);cursor:pointer}
+.var b{color:var(--text);font-weight:600}
+.var:hover{filter:brightness(.96)}
+:root[data-theme=dark] .var:hover{filter:brightness(1.2)}
+.var .x{display:grid;place-items:center;width:18px;height:18px;border-radius:50%}
+.var .x:hover{background:var(--hover)}
+.var .x svg{width:10px;height:10px}
+
+/* Composer: input line + output line */
+.composer{flex:none;position:relative;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s}
+.composer:focus-within{border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 0 0 4px var(--accent-soft),var(--shadow)}
+.composer.bad{border-color:color-mix(in srgb,var(--danger) 55%,transparent);box-shadow:0 0 0 4px var(--danger-soft),var(--shadow)}
+.composer.shake{animation:shake .3s}
+.in-row{position:relative;display:flex;align-items:center;padding:4px 6px 0 14px}
+.in-wrap{position:relative;flex:1;min-width:0}
+#input{width:100%;border:0;outline:0;background:transparent;font:16px/1.5 var(--mono);color:var(--text);padding:9px 0 7px}
+#input::placeholder{color:var(--faint)}
+.caret{position:absolute;bottom:4px;height:2.5px;width:1ch;font:16px var(--mono);background:var(--danger);border-radius:2px;pointer-events:none;transition:left .1s}
+.out-row{display:flex;align-items:center;gap:8px;min-height:44px;padding:2px 6px 8px 14px;border-top:1px dashed var(--border);margin:0 8px 0 0}
+#output{flex:1;min-width:0;font:600 19px/1.35 var(--mono);text-align:right;overflow-wrap:anywhere;padding-top:6px;color:var(--text)}
+#output .eq{color:var(--faint);font-weight:400;margin-right:.4ch}
+#output .line{display:block}
+#output.pending{color:var(--faint)}
+#output.err{font:500 13.5px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--muted);text-align:left}
+#output.err.hard{color:var(--danger)}
+#output .note{display:block;font:12px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--muted);font-weight:400}
+.hint{position:absolute;right:10px;top:calc(100% + 5px);font-size:11px;color:var(--faint);white-space:nowrap;visibility:hidden;pointer-events:none}
+.composer:focus-within .hint{visibility:visible}
+kbd{font:inherit;font-size:10.5px;padding:1px 5px;border-radius:5px;border:1px solid var(--border);background:var(--surface-2);color:var(--muted)}
+.foot-space{height:20px;flex:none}
+
+/* Menu, help */
+.menu{position:absolute;top:40px;right:0;min-width:210px;padding:5px;z-index:50;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);animation:popin .14s ease-out}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:8px;font-size:13.5px;cursor:pointer}
+.menu button svg{width:16px;height:16px;color:var(--muted)}
+.menu button:hover{background:var(--hover)}
+.menu button.danger,.menu button.danger svg{color:var(--danger)}
+.menu hr{border:0;border-top:1px solid var(--border);margin:4px 2px}
+.help{position:fixed;inset:0;z-index:40;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(3px);display:flex;justify-content:center;align-items:flex-start;padding:18px;animation:fade .15s}
+.help .sheet{width:100%;max-width:680px;max-height:100%;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-lg);padding:16px 18px 18px}
+.help h2{margin:0;font-size:16px;font-weight:650}
+.help h3{margin:16px 0 6px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.help .head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.help table{border-collapse:collapse;width:100%;font-size:13px}
+.help td{padding:3px 10px 3px 0;vertical-align:top}
+.help td:first-child{font-family:var(--mono);white-space:nowrap;color:var(--text)}
+.help td:last-child{color:var(--muted)}
+.help .fns{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:2px 8px}
+.help .fn{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:4px 8px;cursor:pointer}
+.help .fn:hover{background:var(--accent-soft)}
+.help .fn code{font:12.5px var(--mono);color:var(--text)}
+.help .fn small{display:block;color:var(--muted);font-size:11.5px;line-height:1.3}
+.help .exm{display:inline-block;margin-top:2px;padding:1px 6px;border-radius:6px;background:var(--surface-2);font-size:12px;color:var(--muted)}
+.help .exm code{font:12px var(--mono);color:var(--muted)}
+.help .exm .res{font:12px var(--mono);color:var(--accent)}
+.help .exm:hover{background:var(--accent-soft)}
+.help .exm:hover code{color:var(--accent)}
+.help p{margin:6px 0;color:var(--muted);font-size:13px}
+.help p code,.help td code{font:12.5px var(--mono);color:var(--text)}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,12px);opacity:0;visibility:hidden;display:flex;align-items:center;gap:10px;padding:7px 7px 7px 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);font-size:13px;transition:opacity .18s,transform .18s,visibility .18s;z-index:60;white-space:nowrap}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.toast.plain{padding:8px 14px}
+.toast button{border:0;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:12.5px;padding:5px 11px;border-radius:8px;cursor:pointer}
+
+@keyframes enter{from{opacity:0;transform:translateY(6px)}}
+@keyframes popin{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+@keyframes fade{from{opacity:0}}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>e</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="actions">
+      <button class="icon-btn" id="helpBtn" type="button" title="Functions and syntax (F1)"></button>
+      <button class="icon-btn" id="themeBtn" type="button"></button>
+      <button class="icon-btn" id="menuBtn" type="button" title="More" aria-haspopup="menu"></button>
+      <div class="menu" id="menu" role="menu" hidden>
+        <button type="button" data-act="copy" role="menuitem"><span data-icon="copy"></span>Copy last result</button>
+        <button type="button" data-act="export" role="menuitem"><span data-icon="download"></span>Save history as text…</button>
+        <hr>
+        <button type="button" data-act="clearvars" role="menuitem"><span data-icon="xcircle"></span>Clear variables</button>
+        <button type="button" data-act="clear" class="danger" role="menuitem"><span data-icon="trash"></span>Clear history</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="opts" id="opts">
+    <div class="seg" id="baseSeg" role="group" aria-label="Output base">
+      <button type="button" data-base="10" title="Decimal">Dec</button>
+      <button type="button" data-base="16" title="Hexadecimal (-x)">Hex</button>
+      <button type="button" data-base="2" title="Binary (-b)">Bin</button>
+      <button type="button" data-base="8" title="Octal (-o)">Oct</button>
+    </div>
+    <button type="button" class="toggle" id="degBtn" title="Trigonometry in degrees (-d)">Deg</button>
+    <button type="button" class="toggle" id="sciBtn" title="Scientific notation (-s)">Sci</button>
+    <button type="button" class="toggle" id="grpBtn" title="Group digits (-g)">1,000</button>
+    <div class="stepper" id="prec" title="Decimal places (-p N); click the label for automatic">
+      <button type="button" id="precDown" aria-label="Fewer decimals"></button>
+      <span id="precLbl"></span>
+      <button type="button" id="precUp" aria-label="More decimals"></button>
+    </div>
+  </div>
+
+  <div class="tape" id="tape"><div class="tape-inner" id="tapeInner"></div></div>
+  <div class="vars" id="vars" hidden></div>
+
+  <form class="composer" id="composer" autocomplete="off">
+    <div class="in-row">
+      <div class="in-wrap">
+        <input id="input" type="text" spellcheck="false" autocapitalize="off" placeholder="Expression, e.g. 2+2" aria-label="Expression">
+        <span class="caret" id="caret" hidden></span>
+      </div>
+      <button type="button" class="icon-btn sm" id="copyBtn" title="Copy result"></button>
+    </div>
+    <div class="out-row"><div id="output" aria-live="polite"></div></div>
+    <span class="hint"><kbd>Enter</kbd> keep &nbsp;·&nbsp; <kbd>↑</kbd><kbd>↓</kbd> history &nbsp;·&nbsp; <kbd>Esc</kbd> clear</span>
+  </form>
+  <div class="foot-space"></div>
+</div>
+
+<div class="help" id="help" hidden>
+  <div class="sheet" role="dialog" aria-label="Help">
+    <div class="head"><h2>e <span id="helpVer" style="font-weight:400;color:var(--muted);font-size:13px"></span></h2><button class="icon-btn sm" id="helpClose" type="button" title="Close (Esc)"></button></div>
+    <p>Type an expression; the result shows as you type. Several statements can be separated with <code>;</code>, and <code>name = value</code> assigns a variable that stays available until you clear it. <code>ans</code> is the previous result. Options from the command line work at the start of a line too, e.g. <code>-x 255</code> or <code>-p2 59.90/1.19</code>.</p>
+    <h3>Operators, lowest precedence first</h3>
+    <table>
+      <tr><td>;</td><td>separates statements</td></tr>
+      <tr><td>name = value</td><td>assigns a variable (start of a statement only)</td></tr>
+      <tr><td>&lt; &lt;= &gt; &gt;= == !=</td><td>comparison, gives 1 or 0; one per expression</td></tr>
+      <tr><td>+ -</td><td>addition, subtraction</td></tr>
+      <tr><td>* / %</td><td>multiplication, division, remainder (fmod); implicit: <code>2pi</code>, <code>3(4+1)</code></td></tr>
+      <tr><td>- +</td><td>unary minus and plus</td></tr>
+      <tr><td>^ **</td><td>power, right-associative: <code>2^3^2</code> = 512, <code>-2^2</code> = -4</td></tr>
+      <tr><td>!</td><td>factorial, also non-integer through gamma; <code>3!!</code> = (3!)!</td></tr>
+      <tr><td>( ) [ ]</td><td>grouping and function arguments</td></tr>
+    </table>
+    <h3>Numbers</h3>
+    <table>
+      <tr><td>42 .5 1e-3</td><td>decimal, exponent</td></tr>
+      <tr><td>0xff 0x1p4</td><td>hexadecimal, hex float</td></tr>
+      <tr><td>0b1011 0o755</td><td>binary, octal (<code>010</code> is ten)</td></tr>
+      <tr><td>1_000_000</td><td>underscores are ignored</td></tr>
+      <tr><td>4k 2M 1G … 1Ki 1Mi …</td><td>size suffixes: ×1000ⁿ, with <code>i</code> ×1024ⁿ, optional <code>B</code></td></tr>
+    </table>
+    <h3>Constants</h3>
+    <p><code>pi</code> <code>e</code> <code>tau</code> <code>phi</code> <code>inf</code> <code>nan</code> <code>ans</code> &nbsp;·&nbsp; names are case-sensitive</p>
+    <h3>Line options</h3>
+    <table>
+      <tr><td>-x -b -o</td><td>hex, binary, octal output (combine: <code>-xd</code>)</td></tr>
+      <tr><td>-s</td><td>scientific notation</td></tr>
+      <tr><td>-p N</td><td>N decimal places, 0 to 40</td></tr>
+      <tr><td>-g[C]</td><td>group digits, with C as separator</td></tr>
+      <tr><td>-d</td><td>trigonometry in degrees</td></tr>
+      <tr><td>-t</td><td>test: shows the exit status (0 non-zero, 1 zero, 2 nan/error)</td></tr>
+    </table>
+    <h3>Functions <span style="text-transform:none;letter-spacing:0;font-weight:400">· click a name to insert it, an example to try it</span></h3>
+    <div class="fns" id="fnList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="toastUndo">Undo</button></div>
+
+<script>
+/* e-engine.js - JavaScript port of e 0.02718281 (e.c), the command-line
+ * expression evaluator. Same grammar, functions, error messages and columns,
+ * and output formatting (printf %g / %f / %e emulated exactly with BigInt).
+ * Passes the 746 checks of test_e.c (see run-tests.js).
+ * License: GPL-2, as e.c.
+ */
+const EEngine = (() => {
+'use strict';
+
+const VERSION = '0.02718281';
+const MAXARGS = 64, MAXVARS = 64, MAXSTMTS = 256;
+const TWO64 = 18446744073709551616;
+const M_PI = Math.PI, M_E = Math.E;
+
+const isDigit = ch => ch >= '0' && ch <= '9';
+const isAlpha = ch => (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z');
+const isAlnum = ch => isDigit(ch) || isAlpha(ch);
+
+function defaultOptions() {
+  return { base: 10, sci: false, prec: -1, group: false, sep: '', degrees: false, test: false };
+}
+
+/* ------------------------------------------------------------------ */
+/* math helpers                                                       */
+
+const isInt = x => Number.isFinite(x) && x === Math.floor(x);
+
+/* C pow: differs from Math.pow for 1^nan, 1^inf, (-1)^inf */
+function cpow(x, y) {
+  if (x === 1 || y === 0) return 1;
+  if (x === -1 && !Number.isFinite(y) && !Number.isNaN(y)) return 1;
+  return Math.pow(x, y);
+}
+
+/* C round: half away from zero */
+const cround = x => (x < 0 ? -Math.round(-x) : Math.round(x));
+
+function sind(x) {
+  let r = x % 360;
+  if (r < 0) r += 360;
+  if (r === 0 || r === 180) return 0;
+  if (r === 90) return 1;
+  if (r === 270) return -1;
+  if (r === 30 || r === 150) return 0.5;
+  if (r === 210 || r === 330) return -0.5;
+  return Math.sin(r * M_PI / 180);
+}
+
+function tand(x) {
+  let r = x % 180;
+  if (r < 0) r += 180;
+  if (r === 0) return 0;
+  if (r === 45) return 1;
+  if (r === 90) return Infinity;
+  if (r === 135) return -1;
+  return Math.tan(r * M_PI / 180);
+}
+
+/* tgamma, correctly rounded: high-precision gamma: BigInt fixed point, 192 fractional bits, one final rounding */
+const HPGamma = (() => {
+  const FB = 192n, ONE = 1n << FB, HALF = ONE >> 1n;
+  const mul = (a, b) => (a * b) >> FB;
+  const div = (a, b) => (a << FB) / b;
+  const bitlen = a => (a < 0n ? -a : a).toString(2).length;
+  let C = null;
+  function atanInv(n) {                         /* atan(1/n) */
+    const n2 = BigInt(n * n);
+    let p = ONE / BigInt(n), s = 0n, k = 1n, sign = 1n;
+    while (p) { s += sign * p / k; p /= n2; k += 2n; sign = -sign; }
+    return s;
+  }
+  function consts() {
+    if (C) return C;
+    let ln2 = 0n;
+    for (let k = 1n; k < 260n; k++) ln2 += ONE / (k << k);
+    const pi = 16n * atanInv(5) - 4n * atanInv(239);
+    C = { ln2, pi };
+    C.halfLn2pi = (ln2 + lnFix(pi)) / 2n;
+    const B = [[1n, 6n], [-1n, 30n], [1n, 42n], [-1n, 30n], [5n, 66n], [-691n, 2730n], [7n, 6n],
+      [-3617n, 510n], [43867n, 798n], [-174611n, 330n], [854513n, 138n], [-236364091n, 2730n]];
+    C.st = B.map(([n, d], i) => { const k = BigInt(i + 1); return [n, d * 2n * k * (2n * k - 1n)]; });
+    return C;
+  }
+  function lnFix(a) {                           /* a > 0, fixed point */
+    const { ln2 } = C;
+    const k = bitlen(a) - Number(FB) - 1;
+    const m = k >= 0 ? a >> BigInt(k) : a << BigInt(-k);   /* in [ONE, 2*ONE) */
+    const t = div(m - ONE, m + ONE), t2 = mul(t, t);
+    let s = 0n, p = t, j = 1n;
+    while (p) { s += p / j; p = mul(p, t2); j += 2n; }
+    return BigInt(k) * ln2 + 2n * s;
+  }
+  function expFix(v) {                          /* returns [mantissa fixed, power of two] */
+    const { ln2 } = C;
+    let k = v / ln2;                            /* truncation toward zero is fine */
+    const r = v - k * ln2;
+    let s = ONE, term = ONE, i = 1n;
+    while (term) { term = mul(term, r) / i; s += term; i++; }
+    return [s, Number(k)];
+  }
+  function ldexp(v, n) {
+    while (n > 1000) { v *= 2 ** 1000; n -= 1000; }
+    while (n < -1000) { v *= 2 ** -1000; n += 1000; }
+    return v * 2 ** n;
+  }
+  function toFixed(x) {                         /* exact for |x| >= 2^-60 */
+    const dv = new DataView(new ArrayBuffer(8));
+    dv.setFloat64(0, Math.abs(x));
+    const hi = dv.getUint32(0), lo = dv.getUint32(4), eb = (hi >>> 20) & 0x7ff;
+    let m = (BigInt(hi & 0xfffff) << 32n) | BigInt(lo), e;
+    if (eb === 0) e = -1074; else { m |= 1n << 52n; e = eb - 1075; }
+    const sh = Number(FB) + e;
+    const X = sh >= 0 ? m << BigInt(sh) : m >> BigInt(-sh);
+    return x < 0 ? -X : X;
+  }
+  /* gamma of a finite, non-integer x with 2^-60 <= |x|, -190 <= x <= 171.7 */
+  return function gamma(x) {
+    consts();
+    const X = toFixed(x);
+    const N = Math.max(0, Math.ceil(40 - x));
+    let prod = 1n;
+    for (let i = 0; i < N; i++) prod *= X + BigInt(i) * ONE;
+    const Z = X + BigInt(N) * ONE;
+    const lnZ = lnFix(Z);
+    let L = mul(Z - HALF, lnZ) - Z + C.halfLn2pi;
+    const iz = div(ONE, Z), iz2 = mul(iz, iz);
+    let p = iz;
+    for (const [n, d] of C.st) { L += n * p / d; p = mul(p, iz2); }
+    const [em, k2] = expFix(L);
+    const num = em << (FB * BigInt(N));
+    const neg = prod < 0n;
+    const den = (neg ? -prod : prod) << FB;
+    const sh = bitlen(den) - bitlen(num) + 130;
+    const R = sh >= 0 ? (num << BigInt(sh)) / den : (num >> BigInt(-sh)) / den;
+    const v = ldexp(Number(R), k2 - sh);
+    return neg ? -v : v;
+  };
+})();
+
+function tgamma(x) {
+  if (Number.isNaN(x) || x === -Infinity) return NaN;
+  if (x === Infinity) return Infinity;
+  if (x === 0) return 1 / x;                       /* +-inf, like C */
+  if (isInt(x)) {
+    if (x < 0) return NaN;                         /* poles */
+    if (x > 171) return Infinity;
+    let r = 1n;                                    /* exact (x-1)!, rounded once */
+    for (let i = 2n; i < BigInt(x); i++) r *= i;
+    return Number(r);
+  }
+  if (x > 171.7) return Infinity;
+  if (Math.abs(x) < 2 ** -60) return 1 / x - 0.5772156649015329;
+  if (x < -400) return (Math.ceil(-x) % 2 ? -0 : 0);
+  return HPGamma(x);
+}
+
+function factorial(x) {
+  if (isInt(x) && x < 0) return NaN;
+  if (isInt(x) && x >= 0 && x <= 22) {
+    let r = 1;
+    for (let i = 2; i <= x; i++) r *= i;
+    return r;
+  }
+  return tgamma(x + 1);
+}
+
+function gcd2(a, b) {
+  a = Math.abs(a); b = Math.abs(b);
+  while (b !== 0) { const t = a % b; a = b; b = t; }
+  return a;
+}
+
+const cmpNum = (x, y) => (x > y) - (x < y);
+
+/* ------------------------------------------------------------------ */
+/* parser                                                             */
+
+class EvalError {
+  constructor(msg, col) { this.msg = msg; this.col = col; }
+}
+
+function makeParser(src, opt, vars, ansStart) {
+  const buf = src;
+  let p = 0, cpos = 0, c = '';
+  let ans = ansStart;
+  let fnamePos = 0;
+  const at = i => (i < buf.length ? buf[i] : '');
+
+  function next() {
+    while (p < buf.length && ' \t\n\r'.includes(buf[p])) p++;
+    cpos = p;
+    if (p < buf.length) c = buf[p++]; else c = '';
+  }
+  const failAt = (where, msg) => { throw new EvalError(msg, where); };
+  const fail = msg => failAt(cpos, msg);
+
+  const fromRad = x => (opt.degrees ? x * 180 / M_PI : x);
+
+  function toBits(x) {
+    if (!isInt(x) || x < 0 || x >= TWO64) failAt(fnamePos, 'bit functions need integers from 0 to 2^64-1');
+    return BigInt(x);
+  }
+  function shiftCount(n) {
+    if (!isInt(n) || n < 0 || n > 63) failAt(fnamePos, 'shift count must be 0..63');
+    return BigInt(n);
+  }
+  const MASK64 = (1n << 64n) - 1n;
+
+  const F1 = f => a => f(a[0]);
+  const funcs = {
+    abs: [1, 1, F1(Math.abs)],
+    fabs: [1, 1, F1(Math.abs)],
+    sgn: [1, 1, F1(x => (x > 0) - (x < 0))],
+    floor: [1, 1, F1(Math.floor)],
+    ceil: [1, 1, F1(Math.ceil)],
+    round: [1, 2, (a, n) => {
+      if (n === 1) return cround(a[0]);
+      if (!isInt(a[1])) failAt(fnamePos, 'number of decimals must be an integer');
+      if (a[1] >= 0) { const m = Math.pow(10, a[1]); return cround(a[0] * m) / m; }
+      const m = Math.pow(10, -a[1]);
+      return cround(a[0] / m) * m;
+    }],
+    trunc: [1, 1, F1(Math.trunc)],
+    sqrt: [1, 1, F1(Math.sqrt)],
+    cbrt: [1, 1, F1(Math.cbrt)],
+    exp: [1, 1, F1(Math.exp)],
+    ln: [1, 1, F1(Math.log)],
+    log: [1, 1, F1(Math.log10)],
+    log10: [1, 1, F1(Math.log10)],
+    log2: [1, 1, F1(Math.log2)],
+    logb: [2, 2, a => Math.log(a[1]) / Math.log(a[0])],
+    pow: [2, 2, a => cpow(a[0], a[1])],
+    hypot: [2, 2, a => Math.hypot(a[0], a[1])],
+    sin: [1, 1, F1(x => (opt.degrees ? sind(x) : Math.sin(x)))],
+    cos: [1, 1, F1(x => (opt.degrees ? sind(x + 90) : Math.cos(x)))],
+    tan: [1, 1, F1(x => (opt.degrees ? tand(x) : Math.tan(x)))],
+    asin: [1, 1, F1(x => fromRad(Math.asin(x)))],
+    acos: [1, 1, F1(x => fromRad(Math.acos(x)))],
+    atan: [1, 1, F1(x => fromRad(Math.atan(x)))],
+    atan2: [2, 2, a => fromRad(Math.atan2(a[0], a[1]))],
+    sinh: [1, 1, F1(Math.sinh)],
+    cosh: [1, 1, F1(Math.cosh)],
+    tanh: [1, 1, F1(Math.tanh)],
+    asinh: [1, 1, F1(Math.asinh)],
+    acosh: [1, 1, F1(Math.acosh)],
+    atanh: [1, 1, F1(Math.atanh)],
+    deg: [1, 1, F1(x => x * 180 / M_PI)],
+    rad: [1, 1, F1(x => x * M_PI / 180)],
+    gamma: [1, 1, F1(tgamma)],
+    ncr: [2, 2, a => {
+      const N = a[0]; let k = a[1], r = 1;
+      if (isInt(N) && isInt(k) && N >= 0) {
+        if (k < 0 || k > N) return 0;
+        if (k > N - k) k = N - k;
+        for (let i = 1; i <= k; i++) r = r * (N - k + i) / i;
+        return r;
+      }
+      return tgamma(N + 1) / (tgamma(k + 1) * tgamma(N - k + 1));
+    }],
+    npr: [2, 2, a => {
+      const N = a[0], k = a[1];
+      let r = 1;
+      if (isInt(N) && isInt(k) && N >= 0) {
+        if (k < 0 || k > N) return 0;
+        for (let i = 0; i < k; i++) r *= N - i;
+        return r;
+      }
+      return tgamma(N + 1) / tgamma(N - k + 1);
+    }],
+    gcd: [2, 2, a => gcd2(a[0], a[1])],
+    lcm: [2, 2, a => { const g = gcd2(a[0], a[1]); return g === 0 ? 0 : Math.abs(a[0] / g * a[1]); }],
+    min: [1, -1, a => a.reduce((r, x) => (x < r ? x : r))],
+    max: [1, -1, a => a.reduce((r, x) => (x > r ? x : r))],
+    sum: [1, -1, a => a.reduce((r, x) => r + x, 0)],
+    mean: [1, -1, a => a.reduce((r, x) => r + x, 0) / a.length],
+    avg: [1, -1, a => a.reduce((r, x) => r + x, 0) / a.length],
+    median: [1, -1, a => {
+      const s = a.slice().sort(cmpNum), n = s.length;
+      return n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2;
+    }],
+    stddev: [2, -1, a => {
+      const n = a.length, m = a.reduce((r, x) => r + x, 0) / n;
+      let q = 0;
+      for (const x of a) q += (x - m) * (x - m);
+      return Math.sqrt(q / (n - 1));
+    }],
+    and: [2, -1, a => { let r = toBits(a[0]); for (let i = 1; i < a.length; i++) r &= toBits(a[i]); return Number(r); }],
+    or: [2, -1, a => { let r = toBits(a[0]); for (let i = 1; i < a.length; i++) r |= toBits(a[i]); return Number(r); }],
+    xor: [2, -1, a => { let r = toBits(a[0]); for (let i = 1; i < a.length; i++) r ^= toBits(a[i]); return Number(r); }],
+    shl: [2, 2, a => { const x = toBits(a[0]); return Number((x << shiftCount(a[1])) & MASK64); }],
+    shr: [2, 2, a => { const x = toBits(a[0]); return Number(x >> shiftCount(a[1])); }],
+  };
+  const findFunc = n => (Object.hasOwn(funcs, n) ? funcs[n] : null);
+  const findConst = n => (Object.hasOwn(CONSTS, n) ? CONSTS[n] : undefined);
+  const findVar = n => (vars.has(n) ? vars.get(n) : undefined);
+
+  /* size suffix at source index i */
+  function sizeSuffix(i) {
+    const units = 'kMGTPE';
+    let u;
+    const s0 = at(i);
+    if (s0 === 'K') u = 0;
+    else if (!s0 || (u = units.indexOf(s0)) < 0) return null;
+    let k = 1;
+    const bin = at(i + 1) === 'i';
+    if (bin) k++;
+    if (at(i + k) === 'B') k++;
+    const after = at(i + k);
+    if ((after && isAlnum(after)) || after === '_') return null;
+    let mul = 1;
+    for (let j = 0; j <= u; j++) mul *= bin ? 1024 : 1000;
+    return { mul, len: k };
+  }
+
+  /* strtod on a copied literal (no sign, starts with a digit or '.') */
+  function strtod(t) {
+    let m = /^0[xX](?:([0-9a-fA-F]+)(?:\.([0-9a-fA-F]*))?|\.([0-9a-fA-F]+))(?:[pP]([+-]?\d+))?/.exec(t);
+    if (m) {
+      const ip = m[1] || '', fp = m[2] !== undefined ? m[2] : (m[3] || '');
+      const digits = (ip + fp).replace(/^0+(?=.)/, '') || '0';
+      let e2 = (m[4] ? parseInt(m[4], 10) : 0) - 4 * fp.length;
+      let v = Number(BigInt('0x' + digits));
+      return [v * Math.pow(2, e2), m[0].length];
+    }
+    m = /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(t);
+    if (!m) return [0, 0];
+    return [Number(m[0]), m[0].length];
+  }
+
+  function number() {
+    const start = cpos;
+    let q = start;
+    const tmp = [], map = [];
+    for (;;) {
+      const ch = at(q);
+      if (ch === '_') { q++; continue; }
+      if (!(ch && (isAlnum(ch) || ch === '.' ||
+            ((ch === '+' || ch === '-') && tmp.length > 0 && 'eEpP'.includes(tmp[tmp.length - 1])))))
+        break;
+      if (tmp.length === 511) fail('number too long');
+      map.push(q - start);
+      tmp.push(ch);
+      q++;
+    }
+    map.push(q - start);
+    const t = tmp.join('');
+    let r, used;
+    if (t[0] === '0' && t.length > 1 && 'bBoO'.includes(t[1])) {
+      const base = (t[1] === 'b' || t[1] === 'B') ? 2 : 8;
+      used = 2;
+      r = 0;
+      const ok = d => d !== undefined && d >= '0' && d.charCodeAt(0) < 48 + base;
+      if (!ok(t[2])) fail('bad number');
+      while (ok(t[used])) r = r * base + (t.charCodeAt(used++) - 48);
+    } else {
+      [r, used] = strtod(t);
+      if (used === 0) fail('bad number');
+    }
+    p = start + map[used];
+    const suf = sizeSuffix(p);
+    if (suf) { r *= suf.mul; p += suf.len; }
+    next();
+    return r;
+  }
+
+  function arglist() {
+    const close = c === '(' ? ')' : ']';
+    const a = [];
+    next();
+    for (;;) {
+      if (a.length === MAXARGS) fail('too many arguments');
+      a.push(comparison());
+      if (c === ',') { next(); continue; }
+      if (c !== close) fail('expected closing bracket');
+      next();
+      return a;
+    }
+  }
+
+  function name() {
+    const start = cpos;
+    let f = c;
+    while (p < buf.length && (isAlnum(buf[p]) || buf[p] === '_')) {
+      if (f.length === 31) failAt(start, 'name too long');
+      f += buf[p++];
+    }
+    next();
+
+    if (f === 'ans') return ans;
+    let v = findConst(f);
+    if (v !== undefined) return v;
+    v = findVar(f);
+    if (v !== undefined) return v;
+    let fn = findFunc(f);
+    if (!fn) {
+      /* as in the original e: sqrt16 is sqrt applied to 16 */
+      let i = 0;
+      while (i < f.length && !isDigit(f[i])) i++;
+      if (i === 0 || i === f.length || !/^\d+$/.test(f.slice(i)))
+        failAt(start, 'unknown function or variable');
+      fn = findFunc(f.slice(0, i));
+      if (!fn) failAt(start, 'unknown function or variable');
+      p = start + i;
+      next();
+    }
+    let a;
+    if (c === '(' || c === '[') a = arglist();
+    else a = [unary()];
+    const n = a.length;
+    if (n < fn[0] || (fn[1] >= 0 && n > fn[1])) failAt(start, 'wrong number of arguments');
+    fnamePos = start;
+    return fn[2](a, n);
+  }
+
+  function primary() {
+    if (c === '(' || c === '[') {
+      const close = c === '(' ? ')' : ']';
+      next();
+      const r = comparison();
+      if (c !== close) fail('expected closing bracket');
+      next();
+      return r;
+    }
+    if (isDigit(c) || c === '.') return number();
+    if (isAlpha(c)) return name();
+    fail(c ? 'syntax error' : 'unexpected end');
+  }
+
+  function postfix() {
+    let r = primary();
+    while (c === '!' && (at(p) !== '=' || at(p + 1) === '=')) {
+      next();
+      r = factorial(r);
+    }
+    return r;
+  }
+
+  function power() {
+    let r = postfix();
+    if (c === '^' || (c === '*' && at(p) === '*')) {
+      if (c === '*') p++;
+      next();
+      r = cpow(r, unary());
+    }
+    return r;
+  }
+
+  function unary() {
+    if (c === '-') { next(); return -unary(); }
+    if (c === '+') { next(); return unary(); }
+    return power();
+  }
+
+  function product() {
+    let r = unary();
+    for (;;) {
+      if (c === '*') { next(); r *= unary(); }
+      else if (c === '/') { next(); r /= unary(); }
+      else if (c === '%') { next(); r %= unary(); }
+      else if (c === '(' || c === '[' || isAlpha(c)) r *= power();
+      else break;
+    }
+    return r;
+  }
+
+  function sum() {
+    let r = product();
+    for (;;) {
+      if (c === '+') { next(); r += product(); }
+      else if (c === '-') { next(); r -= product(); }
+      else break;
+    }
+    return r;
+  }
+
+  function comparison() {
+    const l = sum();
+    if (c === '<' || c === '>') {
+      const op = c, eq = at(p) === '=';
+      if (eq) p++;
+      next();
+      const r = sum();
+      if (op === '<') return +(eq ? l <= r : l < r);
+      return +(eq ? l >= r : l > r);
+    }
+    if (c === '=') {
+      if (at(p) !== '=') fail('use == to compare');
+      p++;
+      next();
+      return +(l === sum());
+    }
+    if (c === '!' && at(p) === '=') {
+      p++;
+      next();
+      return +(l !== sum());
+    }
+    return l;
+  }
+
+  function statement() {
+    if (isAlpha(c)) {
+      const start = cpos;
+      let q = cpos;
+      while (q < buf.length && (isAlnum(buf[q]) || buf[q] === '_')) q++;
+      let t = q;
+      while (at(t) === ' ' || at(t) === '\t') t++;
+      if (at(t) === '=' && at(t + 1) !== '=') {
+        if (q - start > 31) fail('name too long');
+        const nm = buf.slice(start, q);
+        if (nm === 'ans' || findConst(nm) !== undefined || findFunc(nm))
+          failAt(start, 'cannot assign to a built-in name');
+        p = t + 1;
+        next();
+        const v = comparison();
+        if (!vars.has(nm) && vars.size >= MAXVARS) failAt(start, 'too many variables');
+        vars.set(nm, v);
+        return { v, assigned: true };
+      }
+    }
+    return { v: comparison(), assigned: false };
+  }
+
+  function program() {
+    const results = [];
+    let nstmts = 0, last = 0;
+    next();
+    for (;;) {
+      while (c === ';') next();
+      if (!c) break;
+      if (nstmts === MAXSTMTS) fail('too many statements');
+      const s = statement();
+      if (c !== ';' && c !== '')
+        fail(c === ')' || c === ']' ? 'unbalanced bracket' : 'syntax error');
+      nstmts++;
+      ans = last = s.v;
+      if (!s.assigned) results.push(s.v);
+    }
+    if (!nstmts) fail('empty expression');
+    if (!results.length) results.push(last);
+    return { results, last };
+  }
+
+  return { program };
+}
+
+const CONSTS = {
+  pi: M_PI, e: M_E, tau: 2 * M_PI, phi: 1.61803398874989484820, inf: Infinity, nan: NaN,
+};
+
+/* ------------------------------------------------------------------ */
+/* exact printf emulation                                             */
+
+/* x (finite, > 0) = N / 10^k exactly */
+function exactDecimal(x) {
+  const buf = new DataView(new ArrayBuffer(8));
+  buf.setFloat64(0, x);
+  const hi = buf.getUint32(0), lo = buf.getUint32(4);
+  const expBits = (hi >>> 20) & 0x7ff;
+  let mant = (BigInt(hi & 0xfffff) << 32n) | BigInt(lo);
+  let e;
+  if (expBits === 0) e = -1074;
+  else { mant |= 1n << 52n; e = expBits - 1075; }
+  if (e >= 0) return { N: mant << BigInt(e), k: 0 };
+  return { N: mant * 5n ** BigInt(-e), k: -e };
+}
+
+/* round N / 10^d to an integer, half to even */
+function divRound(N, d) {
+  if (d <= 0) return N * 10n ** BigInt(-d);
+  const D = 10n ** BigInt(d);
+  let q = N / D;
+  const r = N - q * D, twice = 2n * r;
+  if (twice > D || (twice === D && (q & 1n))) q += 1n;
+  return q;
+}
+
+/* %.<prec>f of |x| */
+function fmtFixedAbs(x, prec) {
+  if (x === 0) return prec > 0 ? '0.' + '0'.repeat(prec) : '0';
+  const { N, k } = exactDecimal(x);
+  const q = divRound(N, k - prec);
+  let s = q.toString();
+  if (prec === 0) return s;
+  s = s.padStart(prec + 1, '0');
+  return s.slice(0, -prec) + '.' + s.slice(-prec);
+}
+
+/* digits and exponent of |x| rounded to sig significant digits */
+function sigDigits(x, sig) {
+  if (x === 0) return { d: '0'.repeat(sig), E: 0 };
+  const { N, k } = exactDecimal(x);
+  const L = N.toString().length;
+  let q = divRound(N, L - sig);
+  let E = L - 1 - k;
+  let d = q.toString();
+  if (d.length > sig) { E++; d = d.slice(0, sig); }   /* carried into a new digit: 999.. -> 1000.. */
+  return { d, E };
+}
+
+const expStr = E => (E < 0 ? 'e-' : 'e+') + String(Math.abs(E)).padStart(2, '0');
+
+/* %.<prec>e of |x| */
+function fmtExpAbs(x, prec) {
+  const { d, E } = sigDigits(x, prec + 1);
+  return (prec > 0 ? d[0] + '.' + d.slice(1) : d[0]) + expStr(E);
+}
+
+/* %.<P>g of |x| */
+function fmtGAbs(x, P) {
+  if (x === 0) return '0';
+  const { E } = sigDigits(x, P);
+  let s;
+  if (E < -4 || E >= P) {
+    s = fmtExpAbs(x, P - 1);
+    s = s.replace(/\.?0+(e)/, '$1');
+  } else {
+    s = fmtFixedAbs(x, P - 1 - E);
+    if (s.includes('.')) s = s.replace(/\.?0+$/, '');
+  }
+  return s;
+}
+
+const neg = x => x < 0 || Object.is(x, -0);
+
+function formatBase(x, opt, warn) {
+  const prefix = opt.base === 16 ? '0x' : opt.base === 2 ? '0b' : '0o';
+  const g = opt.base === 8 ? 3 : 4;
+  const sep = opt.sep || '_';
+  if (!isInt(x)) { warn('result is not an integer, shown in decimal'); return null; }
+  if (Math.abs(x) >= TWO64) { warn('result too large for that base, shown in decimal'); return null; }
+  const digits = BigInt(Math.abs(x)).toString(opt.base);
+  let out = '';
+  for (let i = 0; i < digits.length; i++) {
+    const fromRight = digits.length - i;
+    out += digits[i];
+    if (opt.group && fromRight > 1 && (fromRight - 1) % g === 0) out += sep;
+  }
+  return (x < 0 ? '-' : '') + prefix + out;
+}
+
+function groupDigits(s, sep) {
+  if (/[eni]/.test(s)) return s;
+  const sign = s[0] === '-' ? '-' : '';
+  const body = sign ? s.slice(1) : s;
+  const m = /^\d*/.exec(body)[0];
+  if (m.length <= 3) return s;
+  let out = '';
+  for (let i = 0; i < m.length; i++) {
+    if (i && (m.length - i) % 3 === 0) out += sep;
+    out += m[i];
+  }
+  return sign + out + body.slice(m.length);
+}
+
+function formatValue(x, opt, warn = () => {}) {
+  if (Number.isNaN(x)) return 'nan';
+  if (!Number.isFinite(x)) return x > 0 ? 'inf' : '-inf';
+  if (opt.base !== 10) {
+    const s = formatBase(x, opt, warn);
+    if (s !== null) return s;
+  }
+  const a = Math.abs(x), sign = neg(x) ? '-' : '';
+  let out;
+  if (opt.sci) out = sign + fmtExpAbs(a, opt.prec < 0 ? 14 : opt.prec);
+  else if (opt.prec >= 0) out = sign + fmtFixedAbs(a, opt.prec);
+  else if (x === Math.floor(x) && a <= TWO64) out = sign + (a === 0 ? '0' : BigInt(a).toString());
+  else out = sign + fmtGAbs(a, 15);
+  if (out[0] === '-' && parseFloat(out) === 0) out = out.slice(1);
+  if (opt.group && !opt.sci) out = groupDigits(out, opt.sep || ',');
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* driver                                                             */
+
+/* Evaluate a ';'-separated program.
+   vars: optional Map, updated in place (the app keeps variables across lines).
+   ans:  initial value of ans (0 in the command-line tool). */
+function evaluate(src, opt = defaultOptions(), vars = new Map(), ans = 0) {
+  const work = new Map(vars);
+  try {
+    const { results, last } = makeParser(src, opt, work, ans).program();
+    let warning = null;
+    const texts = results.map(v => formatValue(v, opt, w => { warning = w; }));
+    vars.clear();
+    for (const [k, v] of work) vars.set(k, v);
+    return { ok: true, results, texts, last, warning, nonfinite: results.some(v => !Number.isFinite(v)) };
+  } catch (e) {
+    if (!(e instanceof EvalError)) throw e;
+    return { ok: false, msg: e.msg, col: e.col };
+  }
+}
+
+function errorText(src, msg, col) {
+  const left = col - msg.length - 4;
+  return src + '\n' + (left >= 0 ? ' '.repeat(left) + msg + ' ---^' : ' '.repeat(col) + '^--- ' + msg) + '\n';
+}
+
+const allDigits = s => /^\d+$/.test(s);
+
+/* Parse leading options like e_run. args: array of strings.
+   Returns { opt, rest (index of first expression argument), help, version, error }. */
+function parseArgs(args, opt = defaultOptions()) {
+  let i = 0;
+  for (; i < args.length; i++) {
+    const a = args[i];
+    if (a[0] !== '-' || a.length < 2) break;
+    if (a === '--') { i++; break; }
+    if (a === '--help') return { opt, rest: i, help: true };
+    if (a === '--version') return { opt, rest: i, version: true };
+    if (a[1] === 'p' && (a.length === 2 || allDigits(a.slice(2)))) {
+      const num = a.length > 2 ? a.slice(2) : (i + 1 < args.length ? args[++i] : '');
+      if (!allDigits(num) || parseInt(num, 10) > 40)
+        return { opt, rest: i, error: 'e: -p needs a number of decimal places from 0 to 40\n' };
+      opt.prec = parseInt(num, 10);
+      continue;
+    }
+    if (a[1] === 'g' && (a.length === 2 || (a.length === 3 && !isAlnum(a[2])))) {
+      opt.group = true;
+      opt.sep = a.length === 3 ? a[2] : '';
+      continue;
+    }
+    if (![...a.slice(1)].every(ch => 'xbosdth'.includes(ch))) break;
+    for (const ch of a.slice(1)) {
+      if (ch === 'x') opt.base = 16;
+      else if (ch === 'b') opt.base = 2;
+      else if (ch === 'o') opt.base = 8;
+      else if (ch === 's') opt.sci = true;
+      else if (ch === 'd') opt.degrees = true;
+      else if (ch === 't') opt.test = true;
+      else if (ch === 'h') return { opt, rest: i, help: true };
+    }
+  }
+  return { opt, rest: i };
+}
+
+const USAGE = 'usage: e [-xbosdt] [-p N] [-g[C]] expression ...\n' +
+              '       e -h    for operators, functions and options\n';
+
+const FUNC_DOC = [
+  ['abs', 'x', 'absolute value'], ['fabs', 'x', 'same as abs'], ['sgn', 'x', 'sign: -1, 0 or 1'],
+  ['floor', 'x', 'round down'], ['ceil', 'x', 'round up'],
+  ['round', 'x[,n]', 'round half away from zero, to n decimals'], ['trunc', 'x', 'round toward zero'],
+  ['sqrt', 'x', 'square root'], ['cbrt', 'x', 'cube root'], ['exp', 'x', 'e^x'],
+  ['ln', 'x', 'natural logarithm'], ['log', 'x', 'base-10 logarithm'], ['log10', 'x', 'base-10 logarithm'],
+  ['log2', 'x', 'base-2 logarithm'], ['logb', 'b,x', 'logarithm of x to base b'], ['pow', 'x,y', 'x^y'],
+  ['hypot', 'x,y', 'sqrt(x^2+y^2) without overflow'], ['sin', 'x', 'sine'], ['cos', 'x', 'cosine'],
+  ['tan', 'x', 'tangent'], ['asin', 'x', 'arc sine'], ['acos', 'x', 'arc cosine'], ['atan', 'x', 'arc tangent'],
+  ['atan2', 'y,x', 'angle of the point (x,y)'], ['sinh', 'x', 'hyperbolic sine'], ['cosh', 'x', 'hyperbolic cosine'],
+  ['tanh', 'x', 'hyperbolic tangent'], ['asinh', 'x', 'inverse hyperbolic sine'],
+  ['acosh', 'x', 'inverse hyperbolic cosine'], ['atanh', 'x', 'inverse hyperbolic tangent'],
+  ['deg', 'x', 'radians to degrees'], ['rad', 'x', 'degrees to radians'], ['gamma', 'x', 'gamma function'],
+  ['ncr', 'n,k', 'combinations'], ['npr', 'n,k', 'permutations'], ['gcd', 'a,b', 'greatest common divisor'],
+  ['lcm', 'a,b', 'least common multiple'], ['min', 'x,...', 'smallest argument'],
+  ['max', 'x,...', 'largest argument'], ['sum', 'x,...', 'sum'], ['mean', 'x,...', 'arithmetic mean'],
+  ['avg', 'x,...', 'same as mean'], ['median', 'x,...', 'median'],
+  ['stddev', 'x,...', 'sample standard deviation (n-1)'], ['and', 'x,...', 'bitwise and'],
+  ['or', 'x,...', 'bitwise or'], ['xor', 'x,...', 'bitwise exclusive or'],
+  ['shl', 'x,n', 'shift left by n bits (mod 2^64)'], ['shr', 'x,n', 'shift right by n bits'],
+];
+
+function helpText() {
+  let s = `e ${VERSION} - command-line expression evaluator\n\n` + USAGE +
+    '\noptions (each a separate argument; -x -b -o -s -d -t may be combined):\n' +
+    '  -x -b -o  print integers in hex, binary, octal\n' +
+    '  -s        scientific notation\n' +
+    '  -p N      N decimal places (fixed, or in scientific notation)\n' +
+    "  -g[C]     group digits with C (default ',' decimal, '_' other bases)\n" +
+    '  -d        trigonometric functions use degrees\n' +
+    '  -t        print nothing; exit 0 if result non-zero, 1 if zero, 2 on error\n' +
+    '  -h        this help\n' +
+    '  --        end of options\n' +
+    '\noperators, lowest precedence first:\n' +
+    '  ;  separates statements      name = value  assigns a variable\n' +
+    '  < <= > >= == !=  (1 or 0)    + -    * / % (fmod), implicit 2pi\n' +
+    '  unary - +                    ^ or ** (right-assoc.)    ! factorial\n' +
+    "  ( ) or [ ] for grouping and function arguments, ',' between arguments\n" +
+    '\nnumbers: 42  .5  1e-3  0xff  0x1p4  0b1011  0o17  1_000_000\n' +
+    'suffixes: k M G T P E (x1000^n), Ki Mi Gi Ti Pi Ei (x1024^n), optional B\n' +
+    '\nconstants: ' + Object.keys(CONSTS).join(' ') + ' ans (previous statement)\n\nfunctions:\n';
+  for (const [n, a, h] of FUNC_DOC) s += '  ' + `${n}(${a})`.padEnd(16) + ' ' + h + '\n';
+  return s;
+}
+
+/* Full command line, as e_run: returns { out, err, status } */
+function run(args) {
+  const r = parseArgs(args);
+  if (r.error) return { out: '', err: r.error, status: 1 };
+  if (r.help) return { out: helpText(), err: '', status: 0 };
+  if (r.version) return { out: `e ${VERSION}\n`, err: '', status: 0 };
+  const opt = r.opt;
+  if (r.rest >= args.length) return { out: '', err: USAGE, status: 1 };
+  const src = args.slice(r.rest).join(' ');
+  const res = evaluate(src, opt);
+  if (!res.ok) {
+    return { out: '', err: errorText(src, res.msg, res.col), status: opt.test ? 2 : 1 };
+  }
+  if (opt.test) return { out: '', err: '', status: Number.isNaN(res.last) ? 2 : res.last !== 0 ? 0 : 1 };
+  const out = res.texts.map(t => t + '\n').join('');
+  const err = res.warning ? `e: ${res.warning}\n` : '';
+  return { out, err, status: res.nonfinite ? 2 : 0 };
+}
+
+return {
+  VERSION, CONSTS, FUNC_DOC, defaultOptions, evaluate, formatValue, parseArgs, run,
+  errorText, helpText, USAGE, isFuncName: n => FUNC_DOC.some(f => f[0] === n),
+};
+})();
+
+if (typeof module !== 'undefined') module.exports = EEngine;
+</script>
+<script>
+(() => {
+'use strict';
+const E = EEngine;
+
+/* ---------- config ---------- */
+const HKEY = 'e-app.v1.history';     // file:// pages share one localStorage, so keys are namespaced
+const SKEY = 'e-app.v1.state';       // variables and ans
+const PKEY = 'e-app.v1.prefs';
+const MAX_HISTORY = 500;
+
+/* ---------- icons ---------- */
+const sv = (p, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  trash: sv('<path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7M9.5 7V4.5h5V7"/>'),
+  x: sv('<path d="M7 7l10 10M17 7L7 17"/>', 2.2),
+  sun: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>'),
+  moon: sv('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+  auto: sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>'),
+  more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>',
+  download: sv('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>'),
+  copy: sv('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/>'),
+  help: sv('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6M12 16.8h.01"/>'),
+  xcircle: sv('<circle cx="12" cy="12" r="8.5"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/>'),
+  minus: sv('<path d="M6 12h12"/>', 2.4),
+  plus: sv('<path d="M12 6v12M6 12h12"/>', 2.4),
+};
+document.querySelectorAll('[data-icon]').forEach(el => el.outerHTML = ICON[el.dataset.icon]);
+
+const $ = s => document.querySelector(s);
+const els = {
+  sub: $('#sub'), tape: $('#tape'), tapeInner: $('#tapeInner'), vars: $('#vars'),
+  form: $('#composer'), input: $('#input'), caret: $('#caret'), output: $('#output'), copyBtn: $('#copyBtn'),
+  baseSeg: $('#baseSeg'), degBtn: $('#degBtn'), sciBtn: $('#sciBtn'), grpBtn: $('#grpBtn'),
+  prec: $('#prec'), precLbl: $('#precLbl'), precDown: $('#precDown'), precUp: $('#precUp'),
+  helpBtn: $('#helpBtn'), help: $('#help'), helpClose: $('#helpClose'), fnList: $('#fnList'), helpVer: $('#helpVer'),
+  themeBtn: $('#themeBtn'), menuBtn: $('#menuBtn'), menu: $('#menu'),
+  toast: $('#toast'), toastMsg: $('#toastMsg'), toastUndo: $('#toastUndo'),
+};
+els.helpBtn.innerHTML = ICON.help;
+els.menuBtn.innerHTML = ICON.more;
+els.copyBtn.innerHTML = ICON.copy;
+els.helpClose.innerHTML = ICON.x;
+els.precDown.innerHTML = ICON.minus;
+els.precUp.innerHTML = ICON.plus;
+els.sub.textContent = `${E.VERSION} · expression evaluator`;
+els.helpVer.textContent = E.VERSION;
+
+/* ---------- state ---------- */
+function loadJSON(key, def) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? def; } catch { return def; } }
+const saveJSON = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} };
+// JSON has no inf/nan, so numbers are stored as strings
+const enc = v => (Number.isFinite(v) ? v : String(v));
+const dec = v => (typeof v === 'number' ? v : v === 'Infinity' ? Infinity : v === '-Infinity' ? -Infinity : NaN);
+
+let history = (loadJSON(HKEY, []) || []).filter(h => h && typeof h.expr === 'string');
+let prefs = { theme: 'auto', base: 10, degrees: false, sci: false, prec: -1, group: false, ...loadJSON(PKEY, {}) };
+const st = loadJSON(SKEY, {});
+let vars = new Map(Array.isArray(st.vars) ? st.vars.map(([k, v]) => [k, dec(v)]) : []);
+let ans = st.ans !== undefined ? dec(st.ans) : 0;
+
+const saveHistory = () => saveJSON(HKEY, history);
+const savePrefs = () => saveJSON(PKEY, prefs);
+const saveState = () => saveJSON(SKEY, { vars: [...vars].map(([k, v]) => [k, enc(v)]), ans: enc(ans) });
+
+let recall = -1;          // index into history while browsing with arrow keys
+let draftBeforeRecall = '';
+let current = null;       // result of evaluating the input line
+let justAdded = false;
+
+/* ---------- evaluation of one input line, with leading options ---------- */
+function baseOptions() {
+  const o = E.defaultOptions();
+  o.base = prefs.base; o.degrees = prefs.degrees; o.sci = prefs.sci; o.prec = prefs.prec; o.group = prefs.group;
+  return o;
+}
+
+/* Returns { kind: 'empty'|'ok'|'error'|'help'|'version'|'usage'|'test', ... } */
+function evalLine(text, commit) {
+  if (!text.trim()) return { kind: 'empty' };
+  // tokens with their positions, for the leading options
+  const toks = [...text.matchAll(/\S+/g)];
+  let r = { opt: baseOptions(), rest: 0 };
+  let flags = '';
+  if (toks.length && toks[0][0][0] === '-') {
+    r = E.parseArgs(toks.map(t => t[0]), baseOptions());
+    if (r.error) return { kind: 'error', msg: r.error.replace(/^e: |\n$/g, ''), col: -1, offset: 0 };
+    if (r.help) return { kind: 'help' };
+    if (r.version) return { kind: 'version' };
+    if (r.rest >= toks.length) return { kind: 'usage' };
+    flags = text.slice(0, toks[r.rest].index).trim();
+  }
+  const offset = r.rest < toks.length ? toks[r.rest].index : 0;
+  const expr = text.slice(offset);
+  const work = commit ? vars : new Map(vars);
+  const res = E.evaluate(expr, r.opt, work, ans);
+  if (!res.ok) return { kind: 'error', msg: res.msg, col: res.col, offset, expr };
+  if (r.opt.test) {
+    const status = Number.isNaN(res.last) ? 2 : res.last !== 0 ? 0 : 1;
+    return { kind: 'test', status, res, flags, expr };
+  }
+  return { kind: 'ok', res, flags, expr, assignOnly: false };
+}
+
+/* ---------- rendering ---------- */
+function showCaret(col) {
+  if (col < 0) { els.caret.hidden = true; return; }
+  els.caret.hidden = false;
+  els.caret.style.left = `calc(${col}ch - ${els.input.scrollLeft}px)`;
+}
+
+function renderOutput(hard = false) {
+  const o = els.output;
+  o.className = '';
+  o.replaceChildren();
+  els.form.classList.remove('bad');
+  showCaret(-1);
+  const r = current;
+  if (!r || r.kind === 'empty') {
+    o.classList.add('pending');
+    const s = document.createElement('span');
+    s.className = 'line';
+    s.innerHTML = '<span class="eq">=</span>';
+    s.append(E.formatValue(ans, baseOptions()));
+    o.append(s);
+    o.title = 'ans';
+    return;
+  }
+  o.title = '';
+  if (r.kind === 'ok' || r.kind === 'test') {
+    const texts = r.kind === 'test' ? [`exit status ${r.status}`] : r.res.texts;
+    for (const t of texts) {
+      const s = document.createElement('span');
+      s.className = 'line';
+      s.innerHTML = '<span class="eq">=</span>';
+      s.append(t);
+      o.append(s);
+    }
+    if (r.kind === 'ok' && r.res.warning) {
+      const n = document.createElement('span'); n.className = 'note'; n.textContent = r.res.warning; o.append(n);
+    }
+    return;
+  }
+  o.classList.add('err');
+  if (hard) { o.classList.add('hard'); els.form.classList.add('bad'); }
+  if (r.kind === 'error') {
+    o.textContent = r.msg;
+    if (hard && r.col >= 0) showCaret(r.offset + r.col);
+  } else if (r.kind === 'usage') o.textContent = 'usage: options, then an expression';
+  else if (r.kind === 'help') o.textContent = 'Enter shows the help';
+  else if (r.kind === 'version') o.textContent = `e ${E.VERSION}`;
+}
+
+function update() {
+  current = evalLine(els.input.value, false);
+  renderOutput(false);
+}
+
+function entryEl(h, isNew) {
+  const d = document.createElement('div');
+  d.className = 'entry' + (isNew ? ' new' : '');
+  d.title = 'Click to edit again';
+  const ex = document.createElement('div');
+  ex.className = 'ex';
+  if (h.flags) { const f = document.createElement('span'); f.className = 'flags'; f.textContent = h.flags + ' '; ex.append(f); }
+  ex.append(h.expr);
+  d.append(ex);
+  for (const t of h.out) {
+    const r = document.createElement('div');
+    r.className = 'res';
+    r.textContent = t;
+    r.title = 'Click to copy';
+    r.dataset.copy = t;
+    d.append(r);
+  }
+  if (h.warn) { const w = document.createElement('div'); w.className = 'warn'; w.textContent = h.warn; d.append(w); }
+  d.dataset.line = (h.flags ? h.flags + ' ' : '') + h.expr;
+  return d;
+}
+
+const EXAMPLES = ['2^64', 'sqrt 2', 'r=0.15; pi r^2', '700Mi/128k', '-x and(0xdeadbeef,0xffff)', '-p2 59.90/1.19', 'ncr(49,6)'];
+function renderTape() {
+  if (!history.length) {
+    const em = document.createElement('div');
+    em.className = 'empty';
+    em.innerHTML = '<div class="big">e</div><b>Type an expression</b><span>The result appears as you type. Try one:</span><div class="ex-list"></div>';
+    const list = em.querySelector('.ex-list');
+    for (const x of EXAMPLES) {
+      const c = document.createElement('code');
+      c.textContent = x;
+      c.addEventListener('click', () => { setInput(x); });
+      list.append(c);
+    }
+    els.tapeInner.replaceChildren(em);
+  } else {
+    els.tapeInner.replaceChildren(...history.map((h, i) => entryEl(h, justAdded && i === history.length - 1)));
+  }
+  justAdded = false;
+  els.tape.scrollTop = els.tape.scrollHeight;
+}
+
+function renderVars() {
+  els.vars.hidden = vars.size === 0;
+  els.vars.replaceChildren(...[...vars].map(([k, v]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'var';
+    b.title = `Insert ${k}`;
+    b.dataset.name = k;
+    b.innerHTML = `<b></b><span></span><span class="x" title="Remove ${k}">${ICON.x}</span>`;
+    b.querySelector('b').textContent = k;
+    b.querySelector('span').textContent = '= ' + E.formatValue(v, baseOptions());
+    return b;
+  }));
+}
+
+function renderOpts() {
+  els.baseSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.base === prefs.base));
+  els.degBtn.setAttribute('aria-pressed', prefs.degrees);
+  els.sciBtn.setAttribute('aria-pressed', prefs.sci);
+  els.grpBtn.setAttribute('aria-pressed', prefs.group);
+  els.grpBtn.textContent = prefs.base === 10 ? '1,000' : prefs.base === 8 ? '7_777' : 'ff_ff';
+  els.precLbl.textContent = prefs.prec < 0 ? 'auto dp' : `${prefs.prec} dp`;
+  els.prec.classList.toggle('on', prefs.prec >= 0);
+}
+
+function applyTheme() {
+  const r = document.documentElement;
+  if (prefs.theme === 'auto') delete r.dataset.theme; else r.dataset.theme = prefs.theme;
+  els.themeBtn.innerHTML = ICON[prefs.theme === 'auto' ? 'auto' : prefs.theme === 'light' ? 'sun' : 'moon'];
+  els.themeBtn.title = `Theme: ${prefs.theme === 'auto' ? 'follow system' : prefs.theme} (click to change)`;
+}
+
+function renderAll() { renderOpts(); renderTape(); renderVars(); update(); }
+
+/* ---------- actions ---------- */
+function setInput(text, focus = true) {
+  els.input.value = text;
+  if (focus) { els.input.focus(); els.input.setSelectionRange(text.length, text.length); }
+  recall = -1;
+  update();
+}
+
+function insertAtCursor(text) {
+  const i = els.input;
+  const a = i.selectionStart ?? i.value.length, b = i.selectionEnd ?? i.value.length;
+  i.setRangeText(text, a, b, 'end');
+  i.focus();
+  recall = -1;
+  update();
+}
+
+function commit() {
+  const text = els.input.value;
+  if (!text.trim()) return;
+  const r = evalLine(text, true);
+  current = r;
+  if (r.kind === 'help') { els.input.value = ''; openHelp(); update(); return; }
+  if (r.kind === 'error' || r.kind === 'usage' || r.kind === 'version') {
+    renderOutput(true);
+    if (r.kind !== 'version') {
+      els.form.classList.remove('shake'); void els.form.offsetWidth; els.form.classList.add('shake');
+    }
+    return;
+  }
+  const out = r.kind === 'test' ? [`exit status ${r.status}`] : r.res.texts;
+  ans = r.res.last;
+  history.push({ expr: r.expr.trim(), flags: r.flags, out, warn: r.kind === 'ok' ? r.res.warning : null, t: Date.now() });
+  if (history.length > MAX_HISTORY) history.splice(0, history.length - MAX_HISTORY);
+  justAdded = true;
+  saveHistory(); saveState();
+  els.input.value = '';
+  recall = -1;
+  renderTape(); renderVars(); update();
+}
+
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.append(ta); ta.select();
+    try { document.execCommand('copy'); } catch {}
+    ta.remove();
+  }
+  toast(`Copied ${t.length > 28 ? t.slice(0, 27) + '…' : t}`);
+}
+
+function currentResultText() {
+  if (current && current.kind === 'ok') return current.res.texts.join('\n');
+  if (current && current.kind === 'empty') return E.formatValue(ans, baseOptions());
+  return null;
+}
+
+/* ---------- toast ---------- */
+let toastTimer, undoFn = null;
+function toast(msg, undo) {
+  els.toastMsg.textContent = msg;
+  undoFn = undo || null;
+  els.toastUndo.hidden = !undo;
+  els.toast.classList.toggle('plain', !undo);
+  els.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, undo ? 6000 : 1800);
+}
+function hideToast() { els.toast.classList.remove('show'); undoFn = null; }
+els.toastUndo.addEventListener('click', () => { const f = undoFn; hideToast(); f && f(); });
+
+/* ---------- help ---------- */
+// one example per function; the results are computed, not typed in
+const FN_EXAMPLES = {"abs":"abs(-3)", "fabs":"fabs(-2.5)", "sgn":"sgn(-4)", "floor":"floor(2.7)", "ceil":"ceil(2.1)", "round":"round(3.14159,2)", "trunc":"trunc(-2.7)", "sqrt":"sqrt 16", "cbrt":"cbrt(27)", "exp":"exp 1", "ln":"ln e", "log":"log 1000", "log10":"log10(0.01)", "log2":"log2(1024)", "logb":"logb(3,81)", "pow":"pow(2,10)", "hypot":"hypot(3,4)", "sin":"sin(pi/6)", "cos":"cos pi", "tan":"tan(pi/4)", "asin":"asin 1", "acos":"acos 0", "atan":"atan 1", "atan2":"atan2(1,-1)", "sinh":"sinh 1", "cosh":"cosh 0", "tanh":"tanh 0.5", "asinh":"asinh 1", "acosh":"acosh 2", "atanh":"atanh 0.5", "deg":"deg pi", "rad":"rad 180", "gamma":"gamma 5", "ncr":"ncr(49,6)", "npr":"npr(5,2)", "gcd":"gcd(12,18)", "lcm":"lcm(4,6)", "min":"min(3,1,2)", "max":"max(3,1,2)", "sum":"sum(1,2,3,4)", "mean":"mean(1,2,3,4)", "avg":"avg(2,4)", "median":"median(3,1,2)", "stddev":"stddev(2,4,4,4,5,5,7,9)", "and":"and(12,10)", "or":"or(12,10)", "xor":"xor(12,10)", "shl":"shl(1,10)", "shr":"shr(1024,3)"};
+els.fnList.replaceChildren(...E.FUNC_DOC.map(([n, a, h]) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'fn';
+  b.dataset.name = n;
+  b.innerHTML = '<code></code><small></small><span class="exm" title="Click to use this example"><code></code><span class="res"></span></span>';
+  b.querySelector('code').textContent = `${n}(${a})`;
+  b.querySelector('small').textContent = h;
+  const x = FN_EXAMPLES[n];
+  const exm = b.querySelector('.exm');
+  if (x) {
+    const r = E.evaluate(x, E.defaultOptions());
+    exm.dataset.ex = x;
+    exm.querySelector('code').textContent = x;
+    exm.querySelector('.res').textContent = r.ok ? ' = ' + r.texts.join('; ') : '';
+  } else exm.remove();
+  return b;
+}));
+function openHelp() { els.menu.hidden = true; els.help.hidden = false; els.helpClose.focus(); }
+function closeHelp() { els.help.hidden = true; els.input.focus(); }
+els.helpBtn.addEventListener('click', () => (els.help.hidden ? openHelp() : closeHelp()));
+els.helpClose.addEventListener('click', closeHelp);
+els.help.addEventListener('mousedown', e => { if (e.target === els.help) closeHelp(); });
+els.fnList.addEventListener('click', e => {
+  const b = e.target.closest('.fn'); if (!b) return;
+  const ex = e.target.closest('.exm');
+  closeHelp();
+  if (ex) setInput(ex.dataset.ex);
+  else insertAtCursor(b.dataset.name + '(');
+});
+
+/* ---------- wiring ---------- */
+els.form.addEventListener('submit', e => { e.preventDefault(); commit(); });
+els.input.addEventListener('input', () => { recall = -1; update(); });
+els.input.addEventListener('scroll', () => { if (!els.caret.hidden && current?.kind === 'error') showCaret(current.offset + current.col); });
+els.input.addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    if (!history.length) return;
+    e.preventDefault();
+    if (recall < 0) { draftBeforeRecall = els.input.value; }
+    let i = recall < 0 ? history.length : recall;
+    i += e.key === 'ArrowUp' ? -1 : 1;
+    if (i < 0) i = 0;
+    if (i >= history.length) { recall = -1; els.input.value = draftBeforeRecall; update(); return; }
+    recall = i;
+    const h = history[i];
+    els.input.value = (h.flags ? h.flags + ' ' : '') + h.expr;
+    const n = els.input.value.length;
+    els.input.setSelectionRange(n, n);
+    update();
+  } else if (e.key === 'Escape') {
+    if (!els.help.hidden || !els.menu.hidden) return;
+    e.preventDefault();
+    setInput('');
+  }
+});
+els.copyBtn.addEventListener('click', () => { const t = currentResultText(); if (t !== null) copyText(t); });
+
+els.tapeInner.addEventListener('click', e => {
+  const r = e.target.closest('.res');
+  if (r) return copyText(r.dataset.copy);
+  const en = e.target.closest('.entry');
+  if (en) setInput(en.dataset.line);
+});
+
+els.vars.addEventListener('click', e => {
+  const b = e.target.closest('.var'); if (!b) return;
+  const name = b.dataset.name;
+  if (e.target.closest('.x')) {
+    const v = vars.get(name);
+    vars.delete(name); saveState(); renderVars(); update();
+    toast(`Removed ${name}`, () => { vars.set(name, v); saveState(); renderVars(); update(); });
+    return;
+  }
+  insertAtCursor(name);
+});
+
+els.baseSeg.addEventListener('click', e => {
+  const b = e.target.closest('[data-base]'); if (!b) return;
+  prefs.base = +b.dataset.base; savePrefs(); renderOpts(); renderVars(); update(); els.input.focus();
+});
+els.degBtn.addEventListener('click', () => { prefs.degrees = !prefs.degrees; savePrefs(); renderOpts(); update(); els.input.focus(); });
+els.sciBtn.addEventListener('click', () => { prefs.sci = !prefs.sci; savePrefs(); renderOpts(); renderVars(); update(); els.input.focus(); });
+els.grpBtn.addEventListener('click', () => { prefs.group = !prefs.group; savePrefs(); renderOpts(); renderVars(); update(); els.input.focus(); });
+const setPrec = p => { prefs.prec = Math.max(-1, Math.min(40, p)); savePrefs(); renderOpts(); renderVars(); update(); };
+els.precDown.addEventListener('click', () => setPrec(prefs.prec - 1));
+els.precUp.addEventListener('click', () => setPrec(prefs.prec + 1));
+els.precLbl.addEventListener('click', () => setPrec(prefs.prec < 0 ? 2 : -1));
+
+els.themeBtn.addEventListener('click', () => {
+  prefs.theme = { auto: 'light', light: 'dark', dark: 'auto' }[prefs.theme] || 'auto';
+  savePrefs(); applyTheme();
+});
+els.menuBtn.addEventListener('click', () => { els.menu.hidden = !els.menu.hidden; });
+els.menu.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]')?.dataset.act; if (!a) return;
+  els.menu.hidden = true;
+  if (a === 'copy') {
+    const last = history[history.length - 1];
+    if (last) copyText(last.out.join('\n')); else toast('Nothing to copy yet');
+  } else if (a === 'export') exportText();
+  else if (a === 'clearvars') {
+    if (!vars.size) return toast('No variables');
+    const snap = new Map(vars);
+    vars.clear(); saveState(); renderVars(); update();
+    toast('Variables cleared', () => { vars = snap; saveState(); renderVars(); update(); });
+  } else if (a === 'clear') {
+    if (!history.length) return toast('History is empty');
+    const snap = history.slice(), snapAns = ans;
+    history = []; ans = 0; saveHistory(); saveState(); renderTape(); update();
+    toast('History cleared', () => { history = snap; ans = snapAns; saveHistory(); saveState(); renderTape(); update(); });
+  }
+  els.input.focus();
+});
+
+function exportText() {
+  if (!history.length) return toast('History is empty');
+  const lines = history.map(h => `e ${h.flags ? h.flags + ' ' : ''}'${h.expr}'\n${h.out.join('\n')}\n`);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' }));
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  a.download = `e-history-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.txt`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+document.addEventListener('mousedown', e => {
+  if (!els.menu.hidden && !els.menu.contains(e.target) && !els.menuBtn.contains(e.target)) els.menu.hidden = true;
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'F1') { e.preventDefault(); els.help.hidden ? openHelp() : closeHelp(); return; }
+  if (e.key === 'Escape') {
+    if (!els.help.hidden) { closeHelp(); return; }
+    if (!els.menu.hidden) { els.menu.hidden = true; return; }
+  }
+  if (e.ctrlKey && e.key.toLowerCase() === 'z' && undoFn && document.activeElement !== els.input) { e.preventDefault(); els.toastUndo.click(); return; }
+  // typing anywhere goes to the input line
+  if (document.activeElement !== els.input && els.help.hidden && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) els.input.focus();
+});
+addEventListener('storage', e => {
+  if (e.key === HKEY) { history = loadJSON(HKEY, []); renderTape(); }
+  else if (e.key === PKEY) { prefs = { ...prefs, ...loadJSON(PKEY, {}) }; applyTheme(); renderOpts(); update(); }
+  else if (e.key === SKEY) {
+    const s = loadJSON(SKEY, {});
+    vars = new Map(Array.isArray(s.vars) ? s.vars.map(([k, v]) => [k, dec(v)]) : []);
+    ans = s.ans !== undefined ? dec(s.ans) : 0;
+    renderVars(); update();
+  }
+});
+
+/* ---------- window size & position (for msedge --app=..., where --window-size is often ignored) ---------- */
+const WKEY = 'e-app.v1.window';
+const DEFAULT_WIN = { w: 520, h: 680 };
+const isAppWindow = !window.locationbar.visible || matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches;
+if (isAppWindow) {
+  let win = null;
+  try { win = JSON.parse(localStorage.getItem(WKEY)); } catch {}
+  const w = win?.w >= 320 ? Math.min(win.w, screen.availWidth) : DEFAULT_WIN.w;
+  const h = win?.h >= 320 ? Math.min(win.h, screen.availHeight) : DEFAULT_WIN.h;
+  try {
+    if (Math.abs(outerWidth - w) > 2 || Math.abs(outerHeight - h) > 2) resizeTo(w, h);
+    if (win && Number.isFinite(win.x) && Number.isFinite(win.y)) moveTo(win.x, win.y);
+  } catch {}
+  let lastPos = '';
+  const remember = () => {
+    const cur = JSON.stringify({ w: outerWidth, h: outerHeight, x: screenX, y: screenY });
+    if (cur !== lastPos) { lastPos = cur; try { localStorage.setItem(WKEY, cur); } catch {} }
+  };
+  let rt;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(remember, 400); });
+  setInterval(remember, 2000);            // there is no "move" event, so poll the position cheaply
+  addEventListener('beforeunload', remember);
+}
+
+applyTheme();
+renderAll();
+els.input.focus();
+})();
+</script>
+</body>
+</html>
