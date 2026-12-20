@@ -559,8 +559,9 @@ belong to their respective owners, and some of the original clock designs are pr
 design or copyright (for example the SBB station clock by Hans Hilfiker, and Arne Jacobsen's "Station" clock face, now produced under licence by Rosendahl).
 This project is not affiliated with, endorsed by or licensed by any of them.
 
-These files are intended for **private / internal use only**. Do not publish, distribute or sell them,
-or use them in a product, without first checking the rights involved.
+These files are published for **private, non-commercial use only**. Do not sell them or use them in a product.
+The parts under their own licence keep it: the *e* port in `e.html` is GPL-2 and the Inter font is under the SIL Open Font License,
+and this notice does not restrict what those licences allow.
 
 ---
 
