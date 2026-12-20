@@ -494,6 +494,13 @@ Notes:
 
 ---
 
+## Licence
+
+The apps in this repository are licensed under the **GNU General Public License, version 2** (GPL-2); the full text is in [`LICENSE`](LICENSE).
+The embedded Inter font in `railwayclock.html` keeps its own licence, the SIL Open Font License 1.1 (see below).
+
+---
+
 ## Third-party material
 
 ### Font: Inter
@@ -516,7 +523,7 @@ also taken from the system.
 `e.html` contains a JavaScript port of `e.c` 0.02718281. *e* was written by Apostolos Dimitromanolakis (version 0.02718, 2001)
 and released under the **GNU General Public License, version 2**; later versions were changed by the current maintainer (2018),
 Google Gemini (2026-09-22) and Claude (2026-11-16). As a derived work, the port in `e.html` is under the same license, GPL-2.
-The license text is in the file `GPL` that comes with the e source.
+The license text is in the file [`LICENSE`](LICENSE) in this repository.
 
 ### whatmask
 
@@ -559,9 +566,7 @@ belong to their respective owners, and some of the original clock designs are pr
 design or copyright (for example the SBB station clock by Hans Hilfiker, and Arne Jacobsen's "Station" clock face, now produced under licence by Rosendahl).
 This project is not affiliated with, endorsed by or licensed by any of them.
 
-These files are published for **private, non-commercial use only**. Do not sell them or use them in a product.
-The parts under their own licence keep it: the *e* port in `e.html` is GPL-2 and the Inter font is under the SIL Open Font License,
-and this notice does not restrict what those licences allow.
+The licence of the apps (GPL-2, see [Licence](#licence)) covers the code only. It grants no rights to these names or to the original clock designs.
 
 ---
 
