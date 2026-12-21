@@ -435,6 +435,7 @@ function factorial(x) {
 
 function gcd2(a, b) {
   a = Math.abs(a); b = Math.abs(b);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return NaN;     /* the loop would never end */
   while (b !== 0) { const t = a % b; a = b; b = t; }
   return a;
 }
@@ -521,7 +522,7 @@ function makeParser(src, opt, vars, ansStart) {
       if (isInt(N) && isInt(k) && N >= 0) {
         if (k < 0 || k > N) return 0;
         if (k > N - k) k = N - k;
-        for (let i = 1; i <= k; i++) r = r * (N - k + i) / i;
+        for (let i = 1; i <= k && r !== Infinity; i++) r = r * (N - k + i) / i;   /* once inf, always inf */
         return r;
       }
       return tgamma(N + 1) / (tgamma(k + 1) * tgamma(N - k + 1));
@@ -531,7 +532,7 @@ function makeParser(src, opt, vars, ansStart) {
       let r = 1;
       if (isInt(N) && isInt(k) && N >= 0) {
         if (k < 0 || k > N) return 0;
-        for (let i = 0; i < k; i++) r *= N - i;
+        for (let i = 0; i < k && r !== Infinity; i++) r *= N - i;
         return r;
       }
       return tgamma(N + 1) / tgamma(N - k + 1);
@@ -955,6 +956,7 @@ function evaluate(src, opt = defaultOptions(), vars = new Map(), ans = 0) {
     for (const [k, v] of work) vars.set(k, v);
     return { ok: true, results, texts, last, warning, nonfinite: results.some(v => !Number.isFinite(v)) };
   } catch (e) {
+    if (e instanceof RangeError) return { ok: false, msg: 'expression nested too deeply', col: 0 };   /* call stack used up */
     if (!(e instanceof EvalError)) throw e;
     return { ok: false, msg: e.msg, col: e.col };
   }
