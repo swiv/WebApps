@@ -369,9 +369,10 @@ function loadPrefs() {
 let prefs = loadPrefs();
 const savePrefs = () => { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch {} };
 
+const SAFE_ID = /^[\w-]{1,40}$/;        // ids end up in the page's markup, and files can come from anyone
 function normItem(r) {
   if (!r || typeof r !== 'object' || !TYPES.includes(r.t)) return null;
-  const it = { id: typeof r.id === 'string' && r.id ? r.id.slice(0, 40) : uid(), t: r.t, c: Object.hasOwn(COLORS, r.c) ? r.c : 'ink' };
+  const it = { id: typeof r.id === 'string' && SAFE_ID.test(r.id) ? r.id : uid(), t: r.t, c: Object.hasOwn(COLORS, r.c) ? r.c : 'ink' };
   const text = typeof r.text === 'string' ? r.text : '';
   const font = oneOf(r.font, Object.keys(FONTS), 'sans'), fs = Math.min(200, Math.max(6, num(r.fs, 18)));
   const sw = Math.min(20, Math.max(.5, num(r.sw, 2.5)));
@@ -401,29 +402,93 @@ function normItem(r) {
   }
 }
 function normItems(arr) {
-  const out = [], seen = new Set();
+  const out = [], seen = new Set(), ren = new Map();     // ren: id in the file -> id used here, for the connectors
   for (const r of Array.isArray(arr) ? arr : []) {
     const it = normItem(r); if (!it) continue;
     if (seen.has(it.id)) it.id = uid();
     seen.add(it.id); out.push(it);
+    if (!ren.has(r.id)) ren.set(r.id, it.id);
   }
-  for (const it of out) if (it.t === 'line') { if (it.a && !seen.has(it.a)) it.a = null; if (it.b && !seen.has(it.b)) it.b = null; }
+  for (const it of out) if (it.t === 'line') { it.a = ren.get(it.a) || null; it.b = ren.get(it.b) || null; }
   return out;
 }
 const newBoard = name => ({ id: uid(), name, items: [], view: { x: 0, y: 0, z: 1 } });
-function loadStore() {
-  let s = null;
-  try { s = JSON.parse(localStorage.getItem(SKEY)); } catch {}
-  const boards = (s && Array.isArray(s.boards) ? s.boards : []).map(b => ({
-    id: typeof b.id === 'string' ? b.id : uid(),
+function readBoards(s) {
+  return (s && Array.isArray(s.boards) ? s.boards : []).map(b => ({
+    id: typeof b.id === 'string' && SAFE_ID.test(b.id) ? b.id : uid(),
     name: typeof b.name === 'string' && b.name.trim() ? b.name : 'Board',
     items: normItems(b.items),
     view: { x: num(b.view?.x, 0), y: num(b.view?.y, 0), z: Math.min(5, Math.max(.2, num(b.view?.z, 1))) },
   }));
+}
+const readRaw = () => { try { return localStorage.getItem(SKEY); } catch { return null; } };
+const parseRaw = raw => { try { return JSON.parse(raw); } catch { return null; } };
+
+/* Several windows can have the same boards open, so nothing is written or taken over blindly.
+   `base` is what this window last read or wrote. Whatever differs from it here was changed here, whatever
+   differs from it in the storage was changed in another window; both are kept. If both changed the same
+   item, the version of the window that saves wins. */
+const canon = it => { const n = normItem(it); return n ? JSON.stringify(Object.entries(n).sort((a, b) => a[0] < b[0] ? -1 : 1)) : ''; };
+const makeBase = boards => new Map(boards.map(b => [b.id, { name: b.name, order: b.items.map(i => i.id).join(), items: new Map(b.items.map(i => [i.id, canon(i)])) }]));
+const itemsDiffer = (list, old) => list.map(i => i.id).join() !== old.order || list.some(i => canon(i) !== old.items.get(i.id));
+function mergeItems(mine, theirs, old) {
+  const M = new Map(mine.map(i => [i.id, i])), T = new Map(theirs.map(i => [i.id, i]));
+  const pick = id => {
+    const m = M.get(id), t = T.get(id), o = old.items.get(id);
+    if ((m && canon(m)) !== o) return m;                         // changed, added or deleted here
+    return m && t && canon(t) === o ? m : t;                     // otherwise as in the other window
+  };
+  // stacking order: this window's if it was changed here, else the other's; items only the other list has go after their neighbour there
+  const [first, second] = mine.map(i => i.id).join() !== old.order ? [mine, theirs] : [theirs, mine];
+  const ids = first.map(i => i.id), known = new Set(ids);
+  second.forEach((it, k) => { if (!known.has(it.id)) { ids.splice(k ? ids.indexOf(second[k - 1].id) + 1 : 0, 0, it.id); known.add(it.id); } });
+  const out = ids.map(pick).filter(Boolean), have = new Set(out.map(i => i.id));
+  for (const it of out) if (it.t === 'line') { if (it.a && !have.has(it.a)) it.a = null; if (it.b && !have.has(it.b)) it.b = null; }
+  return out;
+}
+function syncStore() {
+  const raw = readRaw();
+  if (!raw || raw === syncedRaw) return;
+  const theirs = readBoards(parseRaw(raw));
+  if (!theirs.length) return;
+  const T = new Map(theirs.map(b => [b.id, b])), mineIds = new Set(store.boards.map(b => b.id)), boards = [];
+  for (const b of store.boards) {
+    const t = T.get(b.id), old = base.get(b.id);
+    if (!t) { if (!old || b.name !== old.name || itemsDiffer(b.items, old)) boards.push(b); continue; }   // deleted there: gone, unless changed here
+    boards.push(b);
+    if (!old) continue;
+    if (b.name === old.name) b.name = t.name;
+    if (!itemsDiffer(t.items, old)) continue;
+    if (b !== board) { b.items = mergeItems(b.items, t.items, old); continue; }
+    // undo steps get the other window's changes too, so undoing here does not take them away
+    const step = s => JSON.stringify(mergeItems(JSON.parse(s), clone(t.items), old));
+    hist.undo = hist.undo.map(step); hist.redo = hist.redo.map(step);
+    if (editing) editing.before = step(editing.before);
+    setItems(mergeItems(b.items, t.items, old));
+  }
+  for (const t of theirs) if (!mineIds.has(t.id)) {
+    const old = base.get(t.id);
+    if (!old || t.name !== old.name || itemsDiffer(t.items, old)) boards.push(t);                         // new there (or deleted here but changed there)
+  }
+  if (!boards.length) boards.push(newBoard('Board 1'));
+  store.boards = boards;
+  base = makeBase(theirs); syncedRaw = raw;
+  if (!boards.includes(board)) {
+    if (editing) { editing = null; els.editor.hidden = true; }
+    board = boards[0]; store.active = board.id; items = board.items; view = board.view;
+    sel.clear(); hist = { undo: [], redo: [] }; updateUndo(); reindex();
+  }
+  scheduleRender(); renderBoardName();
+  if (!drag) renderPanel();
+}
+function loadStore() {
+  const s = parseRaw(syncedRaw), boards = readBoards(s);
+  base = makeBase(boards);
   if (!boards.length) boards.push(newBoard('Board 1'));
   const active = boards.some(b => b.id === s?.active) ? s.active : boards[0].id;
   return { active, boards };
 }
+let syncedRaw = readRaw(), base = new Map();
 let store = loadStore();
 let board = store.boards.find(b => b.id === store.active);
 let items = board.items;
@@ -431,8 +496,12 @@ let view = board.view;
 let saveTimer = null;
 function saveNow() {
   clearTimeout(saveTimer); saveTimer = null;
-  try { localStorage.setItem(SKEY, JSON.stringify(store)); }
-  catch { toast('Could not save: browser storage is full or unavailable'); }
+  syncStore();
+  try {
+    const s = JSON.stringify(store);
+    localStorage.setItem(SKEY, s);
+    syncedRaw = s; base = makeBase(store.boards);
+  } catch { toast('Could not save: browser storage is full or unavailable'); }
 }
 const scheduleSave = () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 350); };
 
@@ -715,7 +784,7 @@ function nodeIcon(kind, c, fill, sw, pal) {
 function renderItem(it, pal, o = {}) {
   const get = o.get || byId;
   const c = colorOf(it.c, pal);
-  const id = o.hit ? ` data-id="${it.id}"` : '';
+  const id = o.hit ? ` data-id="${esc(it.id)}"` : '';
   const op = o.dim && o.dim.has(it.id) ? ' opacity="0.25"' : '';
   const hw = o.hitW || 10;
   const showText = it.text && !(o.skip === it.id);
@@ -1061,6 +1130,7 @@ const endDrag = e => {
   const d = drag; drag = null;
   d.up(e, toWorld(e));
   renderOverlay();
+  if (!saveTimer) syncStore();
 };
 els.board.addEventListener('pointerup', endDrag);
 els.board.addEventListener('pointercancel', endDrag);
@@ -1513,7 +1583,7 @@ function addBoard(name, list, v) {
 }
 function renderBoardsPop() {
   const p = els.boardsPop;
-  p.innerHTML = store.boards.map(b => `<div class="brow${b.id === board.id ? ' on' : ''}" data-id="${b.id}">
+  p.innerHTML = store.boards.map(b => `<div class="brow${b.id === board.id ? ' on' : ''}" data-id="${esc(b.id)}">
       <button class="nm" type="button" data-b="open">${esc(b.name)}</button><span class="cnt">${b.items.length || ''}</span>
       <button class="ib" type="button" data-b="rename" title="Rename">${ICON.edit}</button>
       <button class="ib danger" type="button" data-b="del" title="Delete board">${ICON.trash}</button></div>`).join('') +
@@ -1601,7 +1671,13 @@ function doAction(a) {
   else if (a === 'clear') {
     if (!items.length) return;
     const before = snapshot(); setItems([]); sel.clear(); pushUndo(before); touch(); renderPanel();
-    toast('Board cleared', undo);
+    const id = board.id;
+    toast('Board cleared', () => {            // put the cleared items back, and keep what was drawn since
+      if (board.id !== id) { if (!store.boards.some(b => b.id === id)) return; switchBoard(id); }
+      const now = snapshot(), have = new Set(items.map(i => i.id));
+      setItems(JSON.parse(before).filter(i => !have.has(i.id)).concat(items));
+      pushUndo(now); touch(); renderPanel();
+    });
   }
   else if (a === 'help') openDlg(els.helpDlg);
 }
@@ -1934,6 +2010,8 @@ document.addEventListener('keydown', e => {
   if (e.key === 'F1') { e.preventDefault(); els.helpDlg.hidden ? openDlg(els.helpDlg) : closeDlg(els.helpDlg); return; }
   if (inField() || dlgOpen) return;
   const k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
+  // before the modifier checks: some keyboards (e.g. German) need AltGr or Option for the brackets
+  if ((!ctrl || e.altKey) && (e.key === '[' || e.key === ']')) { e.preventDefault(); return zorder(e.key === ']'); }
   if (ctrl) {
     if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
     else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
@@ -1961,8 +2039,6 @@ document.addEventListener('keydown', e => {
     for (const id of sel) { const it = byId(id); if (it) translate(it, clone(it), dx, dy); }
     pushUndo(before); touch(); return;
   }
-  if (e.key === '[') return zorder(false);
-  if (e.key === ']') return zorder(true);
   if (k === 'g') return toggleGrid();
   if (KEYTOOLS[k] && !e.shiftKey) setTool(KEYTOOLS[k]);
 });
@@ -2015,13 +2091,8 @@ els.toastUndo.addEventListener('click', () => { const f = undoFn; els.toast.clas
 
 /* ================= other windows of the same file ================= */
 addEventListener('storage', e => {
-  if (e.key === SKEY && !drag && !editing) {
-    const keep = board.id;
-    store = loadStore();
-    if (store.boards.some(b => b.id === keep)) store.active = keep;
-    board = store.boards.find(b => b.id === store.active); items = board.items; view = board.view;
-    reindex(); sel = new Set([...sel].filter(id => idMap.has(id)));
-    render(); renderPanel(); renderBoardName();
+  if (e.key === SKEY) {
+    if (!drag) syncStore();          // during a drag the next save picks it up
   } else if (e.key === PKEY) { prefs = loadPrefs(); applyTheme(); renderGrid(); setTool(tool); }
 });
 addEventListener('beforeunload', () => { if (editing) commitEdit(); if (saveTimer) saveNow(); });
@@ -2057,6 +2128,7 @@ renderBoardName();
 setTool('select');
 updateUndo();
 render();
+if (!syncedRaw) saveNow();            // first start: store the board, so a second window opens the same one
 })();
 </script>
 </body>
