@@ -95,6 +95,7 @@ body.nowrap .page textarea{white-space:pre;overflow-x:auto}
 .status.tinted{background:color-mix(in srgb,var(--tc) 9%,var(--surface));border-color:color-mix(in srgb,var(--tc) 30%,transparent)}
 .status .info{margin-left:auto;padding-right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status .saved{color:var(--faint)}
+.status .unsaved{color:var(--danger);font-weight:650}
 .cdot{display:block;width:13px;height:13px;border-radius:50%;background:var(--tc)}
 .sbtn{height:28px;border:0;border-radius:8px;background:transparent;color:var(--muted);display:flex;align-items:center;gap:6px;padding:0 9px 0 7px;cursor:pointer;font-size:12.5px;font-weight:550}
 .sbtn svg{width:15px;height:15px}
@@ -254,11 +255,12 @@ const find = id => state.tabs.find(t => t.id === id);
 const active = () => find(state.active);
 const editors = new Map();   // id -> textarea; one per tab so each keeps its own native undo history
 
-let saveTimer = null, dirty = false;
+let saveTimer = null, dirty = false, failed = false;
 function save() {
-  clearTimeout(saveTimer); dirty = false;
-  try { localStorage.setItem(KEY, JSON.stringify(state)); showInfo(); }
-  catch { toast('Could not save, storage full or unavailable'); }
+  clearTimeout(saveTimer);
+  try { localStorage.setItem(KEY, JSON.stringify(state)); dirty = failed = false; }
+  catch { dirty = failed = true; toast('Could not save, storage full or unavailable'); }
+  showInfo();
 }
 const saveSoon = () => { dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); showInfo(); };
 const savePrefs = () => { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch {} };
@@ -342,7 +344,7 @@ function showInfo() {
   const sel = ta.selectionEnd - ta.selectionStart;
   if (sel > 0 && document.activeElement === ta) s = `${sel} selected · ` + s;
   els.info.replaceChildren(s);
-  const sv = document.createElement('span'); sv.className = 'saved'; sv.textContent = dirty ? ' · saving…' : ' · saved';
+  const sv = document.createElement('span'); sv.className = failed ? 'unsaved' : 'saved'; sv.textContent = failed ? ' · NOT SAVED' : dirty ? ' · saving…' : ' · saved';
   els.info.append(sv);
 }
 
@@ -385,16 +387,20 @@ function closeTab(id) {
     state.tabs.splice(Math.min(i, state.tabs.length), 0, t); state.active = t.id; save(); render();
   });
 }
+let renaming = false;
 function startRename(id) {
   const d = els.tabs.querySelector(`.tab[data-id="${CSS.escape(id)}"]`), t = find(id); if (!d || !t) return;
   const inp = document.createElement('input');
   inp.value = t.title || ''; inp.placeholder = autoTitle(t); inp.maxLength = 80;
   d.querySelector('.tname').replaceWith(inp);
   inp.focus(); inp.select();
+  renaming = true;
   let done = false;
   const finish = keep => {
     if (done) return; done = true;
-    if (keep) { t.title = inp.value.trim() || null; save(); }
+    renaming = false;
+    const cur = find(id);                           // another window may have reloaded the tabs
+    if (keep && cur) { cur.title = inp.value.trim() || null; save(); }
     render();
   };
   inp.addEventListener('keydown', e => {
@@ -421,8 +427,14 @@ async function pasteHere() {
 function clearTab() {
   const ta = editors.get(state.active);
   if (!ta.value) return;
-  replaceText(ta, 0, ta.value.length, '');
-  toast('Tab cleared', () => { ta.focus(); document.execCommand('undo'); });
+  const id = state.active, old = ta.value;
+  replaceText(ta, 0, old.length, '');
+  toast('Tab cleared', () => {
+    if (!find(id)) return newTab(old);            // the tab was closed meanwhile
+    if (state.active !== id) select(id);
+    const cur = editors.get(id);
+    if (cur.value !== old) replaceText(cur, 0, 0, cur.value ? old + '\n' : old);
+  });
 }
 
 function onEditorKey(e) {
@@ -624,9 +636,11 @@ document.addEventListener('keydown', e => {
   }
   const k = e.key.toLowerCase();
   if (e.altKey && !e.ctrlKey && !e.metaKey) {
-    if (k === 'n') { e.preventDefault(); newTab(); }
-    else if (k === 'w') { e.preventDefault(); closeTab(state.active); }
-    else if (/^[1-9]$/.test(e.key)) { e.preventDefault(); const t = e.key === '9' ? state.tabs.at(-1) : state.tabs[+e.key - 1]; if (t) select(t.id); }
+    // on a Mac, Option+N types a special character, so fall back to the physical key
+    const a = /^[a-z0-9]$/.test(k) ? k : /^(Key[A-Z]|Digit\d)$/.test(e.code) ? e.code.slice(-1).toLowerCase() : '';
+    if (a === 'n') { e.preventDefault(); newTab(); }
+    else if (a === 'w') { e.preventDefault(); closeTab(state.active); }
+    else if (/^[1-9]$/.test(a)) { e.preventDefault(); const t = a === '9' ? state.tabs.at(-1) : state.tabs[+a - 1]; if (t) select(t.id); }
     else if (e.key === 'PageDown' || e.key === 'PageUp') {
       e.preventDefault();
       const i = state.tabs.findIndex(t => t.id === state.active), n = state.tabs.length;
@@ -640,17 +654,27 @@ const flush = () => { rememberPos(); if (dirty) save(); else try { localStorage.
 addEventListener('beforeunload', flush);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-// another window of the same file changed the tabs: take over its version, but never overwrite the text being typed here
+// another window of the same file changed the tabs: take over its version, but for each tab keep the text typed last
 addEventListener('storage', e => {
   if (e.key === PKEY) { prefs = loadPrefs(); applyPrefs(); return; }
   if (e.key !== KEY) return;
-  const incoming = load();
-  const focused = document.activeElement?.tagName === 'TEXTAREA' ? document.activeElement.dataset.id : null;
-  const mine = focused && find(focused);
-  state.tabs = incoming.tabs.map(t => (mine && t.id === mine.id) ? mine : t);
+  rememberPos();
+  let newer = false;
+  state.tabs = load().tabs.map(t => {
+    const mine = find(t.id);
+    if (!mine) return t;
+    t.sel = mine.sel; t.scroll = mine.scroll;       // cursor and scroll position belong to this window
+    if (mine.updated > t.updated) { t.text = mine.text; t.updated = mine.updated; newer = true; }
+    return t;
+  });
   if (!find(state.active)) state.active = state.tabs[0].id;
-  for (const t of state.tabs) { const ta = editors.get(t.id); if (ta && t.id !== focused && ta.value !== t.text) ta.value = t.text; }
-  render(false);
+  for (const t of state.tabs) {
+    const ta = editors.get(t.id);
+    // the textarea turns CRLF into LF, so compare without CR
+    if (ta && ta.value !== t.text.replace(/\r\n?/g, '\n')) { ta.value = t.text; ta.setSelectionRange(...t.sel); }
+  }
+  if (newer) saveSoon();
+  if (renaming) renderPage(false); else render(false);
 });
 
 /* ---------- window size & position (for msedge --app=..., where --window-size is often ignored) ---------- */
