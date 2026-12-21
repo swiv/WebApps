@@ -710,7 +710,7 @@ function asText() {
     kv('Usable IP Addresses', fmt(r.usable))].join('\n');
   if (r.kind === 'net') return [line, '           TCP/IP NETWORK INFORMATION', line,
     kv('IP Entered', r.ip), kv('CIDR', r.cidr), kv('Netmask', r.netmask), kv('Netmask (hex)', r.hex),
-    kv('Wildcard Bits', r.wildcard), line, kv('Network Address', r.network), kv('Broadcast Address', r.broadcast),
+    kv('Wildcard Bits', r.wildcard), line, kv('Network Address', r.network), kv('Broadcast Address', r.bits >= 31 ? 'none' : r.broadcast),
     kv('Usable IP Addresses', fmt(r.usable)), kv('First Usable IP Address', r.first), kv('Last Usable IP Address', r.last)].join('\n');
   if (r.kind === 'net6') return [line, '           IPv6 NETWORK INFORMATION', line,
     kv('IP Entered', r.ip), kv('Expanded', r.expanded), kv('Prefix Length', r.cidr), kv('Prefix Mask', r.mask), line,
