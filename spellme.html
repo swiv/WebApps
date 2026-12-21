@@ -125,7 +125,8 @@ h1{margin:0;font:650 28px/1.1 "Segoe UI Variable Display","Segoe UI",system-ui,s
 .cell .w.es{color:var(--es)}
 .cell.pass{background:transparent;border:1px dashed var(--border);min-width:40px}
 .cell.pass .ch{color:var(--text)}
-.cell.space{min-width:14px;background:transparent;padding:0}
+.cell.space{min-width:22px;background:transparent;padding:6px 2px;font:700 20px/1.15 var(--mono)}
+.spc{color:var(--muted)}
 .cell.cur{outline:2px solid var(--accent);outline-offset:1px}
 
 /* Reference card */
@@ -482,6 +483,7 @@ const keyOf = s => (s === 'ß' || s === 'ẞ' ? 'ß' : s.toUpperCase());
 /* Split text into tokens: { text, word } where word is null for characters that are passed through.
    caseMode 'match' (natospell: lower -> lower, UPPER -> UPPER) or 'plain' (words as written in the list). */
 function spell(text, alphabetId, caseMode = 'match') {
+  text = text.normalize('NFC');                 /* text from a Mac may hold Ä as A + combining dots */
   const a = ALPHABETS[alphabetId];
   const keys = Object.keys(a.map).filter(k => k.length > 1).sort((x, y) => y.length - x.length);  /* SCH before CH */
   const out = [];
@@ -490,7 +492,10 @@ function spell(text, alphabetId, caseMode = 'match') {
     let key = null, len = 1;
     for (const k of keys) {
       const seg = chars.slice(i, i + k.length).join('');
-      if (seg.length === k.length && seg.toUpperCase() === k) { key = k; len = k.length; break; }
+      if (seg.length !== k.length || seg.toUpperCase() !== k) continue;
+      /* one word can only show one case, so mixed case (Ch, sCH) is spelled letter by letter when case matters */
+      if (caseMode === 'match' && seg !== k && seg !== k.toLowerCase()) continue;
+      key = k; len = k.length; break;
     }
     const src = chars.slice(i, i + len).join('');
     if (!key) { const k1 = keyOf(chars[i]); if (Object.hasOwn(a.map, k1)) key = k1; }
@@ -565,14 +570,19 @@ const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) 
 let cur = { lists: [], text: '' };
 
 /* ---------- rendering ---------- */
+function spaceNode(ch) {
+  const s = h('span', 'spc', ch === '\t' ? '⇥' : '␣');
+  s.title = ch === '\t' ? 'Tab' : 'Space';
+  return s;
+}
 function lineNode(tokens) {
   const span = h('span', 'txt');
   let first = true;
   for (const t of tokens) {
-    if (t.word === null && /^\s+$/.test(t.text)) continue;     /* spaces collapse, as in natospell */
     if (!first) span.append(' ');
     first = false;
-    if (t.word === null) span.append(h('span', 'pass', t.text)); else span.append(t.word);
+    if (t.word === null && /^\s$/.test(t.text)) span.append(spaceNode(t.text));     /* a space counts in a password */
+    else if (t.word === null) span.append(h('span', 'pass', t.text)); else span.append(t.word);
   }
   return span;
 }
@@ -603,7 +613,7 @@ function render() {
   g.append(head);
   const box = h('div', 'letters');
   for (const cl of cellsFor(cur.lists)) {
-    if (cl.space) { box.append(h('div', 'cell space')); continue; }
+    if (cl.space) { const s = h('div', 'cell space'); s.append(spaceNode(cl.text)); box.append(s); continue; }
     const known = cl.words.some(w => w.word !== null);
     const d = h('div', 'cell' + (known ? '' : ' pass'));
     d.append(h('div', 'ch', cl.text));
@@ -623,7 +633,7 @@ function cellsFor(lists) {
   });
   const base = withPos.reduce((a, b) => (b.toks.length < a.toks.length ? b : a));
   return base.toks.map(bt => {
-    if (bt.word === null && /^\s+$/.test(bt.text)) return { space: true };
+    if (bt.word === null && /^\s+$/.test(bt.text)) return { space: true, text: bt.text };
     return {
       text: bt.text,
       words: withPos.map(({ lang, toks }) => {
