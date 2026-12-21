@@ -668,7 +668,14 @@
       `${now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}, KW ${thisKW}`);
   }
 
-  function loop() { update(); requestAnimationFrame(loop); }
+  // sweeping hands need every frame; a ticking hand only moves once a second, so sleep until the next one
+  let loopRaf = 0, loopTimer = 0;
+  function loop() {
+    update();
+    const next = () => { loopRaf = requestAnimationFrame(loop); };
+    if (FACES[faceIndex].motion === 'tick') loopTimer = setTimeout(next, 1005 - Date.now() % 1000); else next();
+  }
+  function restartLoop() { clearTimeout(loopTimer); cancelAnimationFrame(loopRaf); loop(); }
   // requestAnimationFrame pauses while the window is minimised; keep the taskbar icon current anyway
   setInterval(() => updateFavicon(new Date()), 15000);
 
@@ -715,6 +722,7 @@
     faceIndex = (i + FACES.length) % FACES.length;
     savePrefs({ face: faceIndex });
     render();
+    restartLoop();
   }
 
   // another window of this page changed the theme or the calendar view
@@ -814,7 +822,7 @@
   render();
   fit();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-  requestAnimationFrame(loop);
+  restartLoop();
 })();
 </script>
 </body>
