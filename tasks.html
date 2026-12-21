@@ -394,6 +394,8 @@ let tasks = load();
 let prefs = loadPrefs();
 let draft = { date: null, kind: 'due', color: null };
 let justAdded = null;
+let editing = false;      // an edit field is open: the list is not rebuilt under it
+let renderDue = false;    // a rebuild was held back by an open edit
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(tasks)); } catch { toast('Could not save, storage unavailable'); } };
 const savePrefs = () => { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch {} };
 const find = id => tasks.find(t => t.id === id);
@@ -462,6 +464,8 @@ function byDate(a, b) {
 }
 
 function render() {
+  if (editing) { renderDue = true; return; }
+  renderDue = false;
   const active = tasks.filter(t => !t.done);
   const shown = prefs.sort === 'date' ? [...active].sort(byDate) : active;
   els.list.replaceChildren(...shown.map(itemEl));
@@ -544,7 +548,14 @@ function clearDone() {
   const snapshot = tasks.slice();
   tasks = tasks.filter(t => !t.done);
   save(); render();
-  toast(`Cleared ${n} completed`, () => { tasks = snapshot; save(); render(); });
+  toast(`Cleared ${n} completed`, () => {
+    // put back only what was cleared, each after its former neighbour, and keep everything done since
+    snapshot.forEach((t, i) => {
+      if (!t.done || find(t.id)) return;
+      tasks.splice(i ? tasks.findIndex(x => x.id === snapshot[i - 1].id) + 1 : 0, 0, t);
+    });
+    save(); render();
+  });
 }
 
 function startEdit(li, t) {
@@ -553,15 +564,22 @@ function startEdit(li, t) {
   ta.className = 'edit'; ta.rows = 1; ta.value = t.text;
   body.replaceChildren(ta);
   autosize(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  editing = true;
   let finished = false;
   const finish = keep => {
-    if (finished) return; finished = true;
+    if (finished) return; finished = true; editing = false;
+    // another window may have reloaded or deleted the task meanwhile, so look it up again
+    let cur = find(t.id);
     if (keep) {
       const v = ta.value.trim();
-      if (!v) return removeTask(t.id);
-      if (v !== t.text) { t.text = v; save(); }
+      if (!v) return cur ? removeTask(t.id) : render();
+      if (v !== t.text) {
+        if (!cur) { cur = t; tasks.unshift(t); renderDue = true; }   // deleted there, but edited here: keep it
+        cur.text = v; save();
+      }
     }
-    render();
+    // rebuild only this text, so a click that ended the edit still reaches the button it was aimed at
+    if (cur && !renderDue) body.replaceWith(itemEl(cur).querySelector('.body')); else render();
   };
   ta.addEventListener('input', () => autosize(ta));
   ta.addEventListener('keydown', e => {
@@ -693,9 +711,9 @@ function onListClick(e) {
   const act = e.target.closest('[data-act]')?.dataset.act;
   if (act === 'delete') return removeTask(t.id);
   if (act === 'edit') return startEdit(li, t);
-  if (act === 'color') return openColorPop(e.target.closest('[data-act]'), t.color, c => { t.color = c; save(); render(); });
+  if (act === 'color') return openColorPop(e.target.closest('[data-act]'), t.color, c => { const x = find(t.id); if (x) { x.color = c; save(); render(); } });
   const anchor = e.target.closest('[data-act="date"], .chip');
-  if (anchor) openPop(anchor, t, s => { t.date = s.date; t.kind = s.kind; save(); render(); });
+  if (anchor) openPop(anchor, t, s => { const x = find(t.id); if (x) { x.date = s.date; x.kind = s.kind; save(); render(); } });
 }
 function onListDblClick(e) {
   if (e.target.closest('a, .chip, button, textarea')) return;
