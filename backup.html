@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<!-- backup.html, part of WebApps. Licensed under the GNU General Public License, version 2 (GPL-2), see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- no network access: only the code, styles, fonts and images inside this file -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Backup</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b7f9e'/%3E%3Cg fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 18h36v9H14zM18 27v21h28V27'/%3E%3Cpath d='M27 36h10'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f4f4f7; --surface:#fff; --surface-2:#f0f0f5; --hover:rgba(20,20,40,.055);
+  --text:#17171c; --muted:#6a6a78; --faint:#a3a3b0; --hint:#6e6e7c; --border:rgba(20,20,40,.09);
+  --accent:#0b7f9e; --accent-ink:#fff; --accent-soft:rgba(11,127,158,.11);
+  --danger:#c93b3b; --danger-soft:rgba(214,69,69,.11);
+  --shadow:0 1px 2px rgba(20,20,40,.04),0 6px 20px -12px rgba(20,20,40,.18);
+  --shadow-lg:0 14px 40px -10px rgba(20,20,40,.3),0 2px 6px rgba(20,20,40,.08);
+  --mono:"Cascadia Mono","Cascadia Code","SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
+  --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --hint:#8c8c9a; --border:rgba(255,255,255,.08);
+  --accent:#4cc3e0; --accent-ink:#0f0f12; --accent-soft:rgba(76,195,224,.14);
+  --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px -12px rgba(0,0,0,.6);
+  --shadow-lg:0 16px 48px -8px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
+    --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --hint:#8c8c9a; --border:rgba(255,255,255,.08);
+    --accent:#4cc3e0; --accent-ink:#0f0f12; --accent-soft:rgba(76,195,224,.14);
+  --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px -12px rgba(0,0,0,.6);
+    --shadow-lg:0 16px 48px -8px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);
+    color-scheme:dark;
+  }
+}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:14.5px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+svg{display:block}
+[hidden]{display:none!important}
+::-webkit-scrollbar{width:12px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;border:3px solid var(--bg)}
+
+.app{max-width:520px;margin:0 auto;padding:24px 18px 40px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+h1{margin:0;font:650 28px/1.1 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em}
+.sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.actions{display:flex;align-items:center;gap:2px;position:relative}
+.icon-btn{width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s;flex:none}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.icon-btn svg{width:18px;height:18px}
+
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);margin-top:14px;overflow:hidden}
+.card h2{margin:0;padding:12px 14px 6px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:650;display:flex;justify-content:space-between;gap:8px}
+.card h2 small{font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--hint)}
+.row{display:flex;align-items:center;gap:12px;padding:7px 14px}
+label.row{cursor:pointer}
+label.row:hover{background:var(--hover)}
+.row input{width:17px;height:17px;margin:0;accent-color:var(--accent);flex:none}
+.row .t{flex:1;min-width:0}
+.row .n{font-weight:600;font-size:14px}
+.row .d{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.row .d b{color:var(--text);font-weight:600}
+.row .s{font-size:12px;color:var(--hint);white-space:nowrap}
+.empty{padding:6px 14px 14px;color:var(--muted);font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 14px;align-items:center}
+.btn{height:34px;padding:0 15px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:13px;cursor:pointer}
+.btn.sec{background:var(--surface-2);color:var(--text)}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.4;cursor:default;filter:none}
+.btn:focus-visible,.icon-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opt{border-top:1px solid var(--border);margin-top:4px}
+.note{margin:0;padding:0 14px 12px;font-size:12.5px;color:var(--muted)}
+.warn{margin:8px 14px 4px;padding:9px 12px;border-radius:10px;background:var(--danger-soft);font-size:13px}
+.msg{margin-top:14px;padding:10px 10px 10px 14px;border-radius:12px;background:var(--accent-soft);display:flex;align-items:center;gap:10px;font-size:13.5px}
+.msg.bad{background:var(--danger-soft)}
+.msg span{flex:1}
+body.drop .app{outline:2px dashed var(--accent);outline-offset:-8px;border-radius:18px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Backup</h1>
+      <p class="sub">Save and restore the data of all WebApps</p>
+    </div>
+    <div class="actions"><button class="icon-btn" id="themeBtn" type="button"></button></div>
+  </header>
+
+  <div class="msg" id="msg" role="status" hidden><span id="msgText"></span><button class="btn sec" id="undoBtn" type="button">Undo restore</button></div>
+
+  <section class="card" id="nowCard">
+    <h2>Stored in this browser <small id="total"></small></h2>
+    <div id="nowRows"></div>
+    <div class="btns">
+      <button class="btn" id="saveBtn" type="button">Save backup…</button>
+      <button class="btn sec" id="openBtn" type="button">Restore from a file…</button>
+    </div>
+    <p class="note" id="lastNote"></p>
+    <p class="note">The file is plain, readable text, including the contents of your scratchpad and tasks. The recent list of spellme is left out, as it may hold passwords.</p>
+  </section>
+
+  <section class="card" id="fileCard" hidden>
+    <h2>Restore <small id="fileInfo"></small></h2>
+    <div class="warn"><b>Replaces</b> the current data of the apps ticked below. Close their windows first, as an open window can write its old data back.</div>
+    <div id="fileRows"></div>
+    <label class="row opt"><input type="checkbox" id="winBox"><span class="t"><span class="n">Window sizes and positions</span><br><span class="d">of the ticked apps; leave off on another computer</span></span></label>
+    <div class="btns">
+      <button class="btn" id="restoreBtn" type="button">Restore</button>
+      <button class="btn sec" id="cancelBtn" type="button">Cancel</button>
+    </div>
+  </section>
+</div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+
+<script>
+(() => {
+'use strict';
+/* All WebApps keep their data in localStorage under <app>-app.v1.<name>. file:// pages share one localStorage,
+   so this page sees the keys of all of them, including apps added later. Values are copied as they are. */
+const KEY_RE = /^([a-z][a-z0-9]*)-app\.v1\.([a-z]+)$/;
+const PKEY = 'backup-app.v1.prefs', WKEY = 'backup-app.v1.window';
+const SKIP = new Set(['spellme-app.v1.recent', PKEY, WKEY]);      // never saved, never restored
+const ORDER = ['tasks', 'scratchpad', 'whiteboard', 'e', 'whatmask', 'spellme', 'natori', 'railwayclock'];
+const LOCALE = 'en-GB';
+
+const sv = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  light: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>'),
+  dark: sv('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+  auto: sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>'),
+};
+const $ = id => document.getElementById(id);
+const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const parse = s => { try { return JSON.parse(s); } catch { return null; } };
+const plural = (n, one, many = one + 's') => `${n.toLocaleString(LOCALE)} ${n === 1 ? one : many}`;
+const kb = n => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB` : `${(n / 1048576).toFixed(1)} MB`;
+const when = s => { const d = new Date(s); return isNaN(d) ? 'unknown date' : d.toLocaleString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+
+/* ---------- prefs, theme ---------- */
+function loadPrefs() {
+  let p = null; try { p = parse(localStorage.getItem(PKEY)); } catch {}
+  return { theme: ['auto', 'light', 'dark'].includes(p?.theme) ? p.theme : 'auto', last: typeof p?.last === 'string' ? p.last : null };
+}
+let prefs = loadPrefs();
+const savePrefs = () => { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch {} };
+function applyTheme() {
+  const r = document.documentElement;
+  if (prefs.theme === 'auto') delete r.dataset.theme; else r.dataset.theme = prefs.theme;
+  $('themeBtn').innerHTML = ICON[prefs.theme];
+  $('themeBtn').title = `Theme: ${prefs.theme === 'auto' ? 'follow system' : prefs.theme} (click to change)`;
+}
+
+/* ---------- data ---------- */
+function readAll() {
+  const m = new Map();
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (KEY_RE.test(k) && !SKIP.has(k)) m.set(k, localStorage.getItem(k)); } } catch {}
+  return m;
+}
+const appOf = k => KEY_RE.exec(k)[1];
+const isWindow = k => KEY_RE.exec(k)[2] === 'window';
+function groupByApp(m) {
+  const g = new Map();
+  for (const [k, v] of m) { const a = appOf(k); if (!g.has(a)) g.set(a, new Map()); g.get(a).set(KEY_RE.exec(k)[2], v); }
+  const rank = a => (ORDER.indexOf(a) + 1) || 99;
+  return new Map([...g].sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b)));
+}
+/* short summary of what an app has stored; d: Map of name -> raw string */
+function describe(app, d) {
+  if (!d) return 'nothing';
+  const get = n => parse(d.get(n) ?? 'null'), arr = v => (Array.isArray(v) ? v : []);
+  switch (app) {
+    case 'tasks': {
+      const t = arr(get('tasks')), done = t.filter(x => x?.done).length;
+      return plural(t.length - done, 'open task') + (done ? `, ${done} completed` : '');
+    }
+    case 'scratchpad': { const t = arr(get('tabs')?.tabs); return `${plural(t.length, 'tab')}, ${plural(t.reduce((n, x) => n + String(x?.text ?? '').length, 0), 'character')}`; }
+    case 'whiteboard': { const b = arr(get('boards')?.boards); return `${plural(b.length, 'board')}, ${plural(b.reduce((n, x) => n + arr(x?.items).length, 0), 'item')}`; }
+    case 'e': return `${plural(arr(get('history')).length, 'history line')}, ${plural(arr(get('state')?.vars).length, 'variable')}`;
+    case 'whatmask': return `${plural(arr(get('recent')).length, 'recent entry', 'recent entries')} and settings`;
+  }
+  return 'settings';
+}
+const sizeOf = d => [...d].reduce((n, [k, v]) => n + k.length + v.length, 0);
+
+/* ---------- current data ---------- */
+function rowText(name, ...parts) {
+  const t = h('span', 't'); t.append(h('span', 'n', name), h('br'));
+  const d = h('span', 'd'); d.append(...parts); t.append(d); return t;
+}
+function renderNow() {
+  const all = readAll(), g = groupByApp(all);
+  $('nowRows').replaceChildren(...(g.size ? [...g].map(([a, d]) => {
+    const r = h('div', 'row'); r.append(rowText(a, describe(a, d)), h('span', 's', kb(sizeOf(d)))); return r;
+  }) : [h('div', 'empty', 'Nothing yet. If you expected data here, open this file the same way as the other apps: same browser, same profile, from disk.')]));
+  $('total').textContent = g.size ? `${kb(sizeOf(all))} of about 5 MB` : '';
+  $('saveBtn').disabled = !g.size;
+  $('lastNote').textContent = prefs.last ? `Last backup: ${when(prefs.last)}` : 'No backup saved from this browser yet.';
+  if (loaded) renderFile();
+}
+
+/* ---------- save ---------- */
+async function saveBackup() {
+  const now = new Date(), p = n => String(n).padStart(2, '0');
+  const data = Object.fromEntries([...readAll()].sort(([a], [b]) => a < b ? -1 : 1));
+  const json = JSON.stringify({ app: 'webapps-backup', version: 1, saved: now.toISOString(), data }, null, 1) + '\n';
+  const name = `webapps-backup-${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}.json`;
+  const blob = new Blob([json], { type: 'application/json' });
+  let saved = null;
+  if (window.showSaveFilePicker) {
+    try {
+      const f = await showSaveFilePicker({ suggestedName: name, types: [{ description: 'WebApps backup', accept: { 'application/json': ['.json'] } }] });
+      const w = await f.createWritable(); await w.write(blob); await w.close();
+      saved = `Backup saved as ${f.name}`;
+    } catch (e) { if (e.name === 'AbortError') return; }      // cancelled; anything else: use a download instead
+  }
+  if (!saved) {
+    const a = h('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    saved = `Backup downloaded as ${name}`;
+  }
+  prefs.last = now.toISOString(); savePrefs();
+  message(saved); renderNow();
+}
+
+/* ---------- restore ---------- */
+let loaded = null;       // { name, saved, apps: Map app -> Map name -> value, ticked: Set }
+let undoData = null;     // Map key -> previous value (null: did not exist)
+async function openFile(f) {
+  let j = null;
+  try { j = parse(await f.text()); } catch {}
+  if (j?.app !== 'webapps-backup' || !j.data || typeof j.data !== 'object') return message(`${f.name} is not a backup saved by this page`, true);
+  if (j.version !== 1) return message(`${f.name} was saved by a newer version of this page`, true);
+  const m = new Map(Object.entries(j.data).filter(([k, v]) => KEY_RE.test(k) && !SKIP.has(k) && typeof v === 'string'));
+  if (!m.size) return message(`${f.name} contains no data`, true);
+  const apps = groupByApp(m);
+  loaded = { name: f.name, saved: j.saved, apps, ticked: new Set(apps.keys()) };
+  $('winBox').checked = false;
+  message(''); renderFile();
+  $('fileCard').hidden = false;
+  $('fileCard').scrollIntoView({ block: 'nearest' });
+}
+function renderFile() {
+  const now = groupByApp(readAll());
+  $('fileInfo').textContent = `${loaded.name} · ${when(loaded.saved)}`;
+  $('fileRows').replaceChildren(...[...loaded.apps].map(([a, d]) => {
+    const r = h('label', 'row'), c = h('input'); c.type = 'checkbox'; c.checked = loaded.ticked.has(a); c.dataset.app = a;
+    r.append(c, rowText(a, 'File: ', h('b', '', describe(a, d)), h('br'), `Now: ${describe(a, now.get(a))}`));
+    return r;
+  }));
+  $('restoreBtn').disabled = !loaded.ticked.size;
+}
+function closeFile() { loaded = null; $('fileCard').hidden = true; }
+/* write a set of changes (value null = remove); on failure put everything back */
+function write(changes) {
+  const before = new Map();
+  try {
+    for (const k of changes.keys()) before.set(k, localStorage.getItem(k));
+    for (const [k, v] of changes) if (v === null) localStorage.removeItem(k);        // first make room
+    for (const [k, v] of changes) if (v !== null) localStorage.setItem(k, v);
+    return before;
+  } catch {
+    try {
+      for (const k of before.keys()) localStorage.removeItem(k);
+      for (const [k, v] of before) if (v !== null) localStorage.setItem(k, v);
+    } catch {}
+    return null;
+  }
+}
+function restore() {
+  const withWin = $('winBox').checked, changes = new Map();
+  for (const k of readAll().keys()) if (loaded.ticked.has(appOf(k)) && !isWindow(k)) changes.set(k, null);
+  for (const [a, d] of loaded.apps) if (loaded.ticked.has(a))
+    for (const [n, v] of d) if (n !== 'window' || withWin) changes.set(`${a}-app.v1.${n}`, v);
+  const before = write(changes);
+  if (!before) return message('Could not restore: the browser storage is full or unavailable. Nothing was changed.', true);
+  const n = loaded.ticked.size;
+  undoData = before;
+  closeFile(); renderNow();
+  message(`Restored ${plural(n, 'app')}. Undo is possible until this window is closed.`, false, true);
+}
+function undoRestore() {
+  if (!undoData) return;
+  if (!write(undoData)) return message('Could not undo: the browser storage is full or unavailable.', true, true);
+  undoData = null; renderNow(); message('Restore undone');
+}
+function message(t, bad = false, undo = false) {
+  $('msg').hidden = !t; $('msgText').textContent = t;
+  $('msg').classList.toggle('bad', bad);
+  $('undoBtn').hidden = !undo;
+  if (t) $('msg').scrollIntoView({ block: 'nearest' });
+}
+
+/* ---------- wiring ---------- */
+$('saveBtn').addEventListener('click', saveBackup);
+$('openBtn').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); });
+$('fileRows').addEventListener('change', e => {
+  const a = e.target.dataset.app; if (!a) return;
+  if (e.target.checked) loaded.ticked.add(a); else loaded.ticked.delete(a);
+  $('restoreBtn').disabled = !loaded.ticked.size;
+});
+$('restoreBtn').addEventListener('click', restore);
+$('cancelBtn').addEventListener('click', closeFile);
+$('undoBtn').addEventListener('click', undoRestore);
+$('themeBtn').addEventListener('click', () => { prefs = { ...loadPrefs(), theme: { auto: 'light', light: 'dark', dark: 'auto' }[prefs.theme] }; savePrefs(); applyTheme(); });
+const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+addEventListener('dragover', e => { if (hasFiles(e)) { e.preventDefault(); document.body.classList.add('drop'); } });
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drop'); });
+addEventListener('drop', e => { document.body.classList.remove('drop'); if (hasFiles(e)) { e.preventDefault(); if (e.dataTransfer.files[0]) openFile(e.dataTransfer.files[0]); } });
+let rt0;
+addEventListener('storage', e => {
+  if (e.key === PKEY) { prefs = loadPrefs(); applyTheme(); }
+  if (e.key && /\.window$/.test(e.key)) return;
+  clearTimeout(rt0); rt0 = setTimeout(renderNow, 200);
+});
+
+/* ---------- window size & position (for msedge --app=..., where --window-size is often ignored) ---------- */
+const DEFAULT_WIN = { w: 520, h: 780 };
+const isAppWindow = !window.locationbar.visible || matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches;
+if (isAppWindow) {
+  let win = null;
+  try { win = JSON.parse(localStorage.getItem(WKEY)); } catch {}
+  const w = win?.w >= 320 ? Math.min(win.w, screen.availWidth) : DEFAULT_WIN.w;
+  const hh = win?.h >= 320 ? Math.min(win.h, screen.availHeight) : DEFAULT_WIN.h;
+  try {
+    if (Math.abs(outerWidth - w) > 2 || Math.abs(outerHeight - hh) > 2) resizeTo(w, hh);
+    if (win && Number.isFinite(win.x) && Number.isFinite(win.y)) moveTo(win.x, win.y);
+  } catch {}
+  let lastPos = '';
+  const rememberWin = () => {
+    const c = JSON.stringify({ w: outerWidth, h: outerHeight, x: screenX, y: screenY });
+    if (c !== lastPos) { lastPos = c; try { localStorage.setItem(WKEY, c); } catch {} }
+  };
+  let rt;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(rememberWin, 400); });
+  setInterval(rememberWin, 2000);
+  addEventListener('beforeunload', rememberWin);
+}
+
+applyTheme();
+renderNow();
+})();
+</script>
+</body>
+</html>
