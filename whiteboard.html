@@ -363,6 +363,10 @@ function loadPrefs() {
     const p = JSON.parse(localStorage.getItem(PKEY) || '{}');
     const o = { ...d, ...p, defaults: { ...DEFAULTS, ...(p.defaults || {}) } };
     o.gridSize = oneOf(+o.gridSize, [10, 20, 40], 20);
+    o.exportScale = oneOf(+o.exportScale, [1, 2, 3], 2);
+    for (const [k, list] of Object.entries({ c: Object.keys(COLORS), sw: WIDTHS, fs: SIZES, dash: ['solid', 'dashed', 'dotted'], font: Object.keys(FONTS),
+      route: ['straight', 'elbow'], round: [true, false], kind: Object.keys(NODES), arrowLine: ['none', 'end', 'both'], arrowArrow: ['none', 'end', 'both'] }))
+      o.defaults[k] = oneOf(o.defaults[k], list, DEFAULTS[k]);
     o.defaults.fillShape = oneOf(o.defaults.fillShape, ['none', 'tint', 'solid'], 'none');
     o.defaults.lpos = oneOf({ center: 'c', top: 'tl' }[o.defaults.lpos] || o.defaults.lpos, LPOS, 'c');
     o.defaults.fillNode = oneOf(o.defaults.fillNode, ['none', 'tint', 'solid'], 'tint');

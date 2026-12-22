@@ -1139,7 +1139,8 @@ const saveJSON = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)
 const enc = v => (Number.isFinite(v) ? v : String(v));
 const dec = v => (typeof v === 'number' ? v : v === 'Infinity' ? Infinity : v === '-Infinity' ? -Infinity : NaN);
 
-let history = (loadJSON(HKEY, []) || []).filter(h => h && typeof h.expr === 'string');
+const loadHistory = () => { const v = loadJSON(HKEY, []); return Array.isArray(v) ? v.filter(h => h && typeof h.expr === 'string' && Array.isArray(h.out)) : []; };
+let history = loadHistory();
 let prefs = { theme: 'auto', base: 10, degrees: false, sci: false, prec: -1, group: false, ...loadJSON(PKEY, {}) };
 const st = loadJSON(SKEY, {});
 let vars = new Map(Array.isArray(st.vars) ? st.vars.map(([k, v]) => [k, dec(v)]) : []);
@@ -1535,7 +1536,7 @@ document.addEventListener('keydown', e => {
   if (document.activeElement !== els.input && els.help.hidden && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) els.input.focus();
 });
 addEventListener('storage', e => {
-  if (e.key === HKEY) { history = loadJSON(HKEY, []); renderTape(); }
+  if (e.key === HKEY) { history = loadHistory(); renderTape(); }
   else if (e.key === PKEY) { prefs = { ...prefs, ...loadJSON(PKEY, {}) }; applyTheme(); renderOpts(); update(); }
   else if (e.key === SKEY) {
     const s = loadJSON(SKEY, {});
