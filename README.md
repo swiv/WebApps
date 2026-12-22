@@ -79,7 +79,7 @@ A quick to-do list that opens straight into typing.
 - **Order**: *Manual* (drag the grip ⋮⋮ to rearrange) or *By date* (undated tasks last). The button in the header switches between them.
 - **Edit** with the pencil button or a double-click; `Enter` saves, `Esc` cancels. Emptying the text deletes the task.
 - **Complete** with the round check button. Completed tasks go to a collapsible *Completed* section that can be cleared.
-- **Undo** for delete and *Clear completed* (toast button or `Ctrl`+`Z`).
+- **Undo** for delete and *Clear completed* (toast button or `Ctrl`+`Z`). Tasks added in the meantime are kept.
 - **Export / import** all tasks as JSON from the ⋯ menu. Import adds tasks that are not already present (matched by id).
 - **Theme**: follow system, light or dark.
 - **Header** shows today's date, the number of open tasks, tasks due today and overdue tasks; the window title shows the open count.
@@ -124,7 +124,8 @@ A plain-text scratchpad with tabs, for jotting things down and moving text in an
 - **Autosave** a moment after you stop typing, and when the window is hidden or closed.
 - ⋯ menu: monospace font, line wrapping, *Save tab as .txt* (Windows line endings), export / import all tabs as JSON.
 - Drop a text file onto the page to open it in a new tab.
-- Several windows of the file stay in sync; the tab you are typing in is never overwritten by another window.
+- Several windows of the file stay in sync; if the same tab is open in both, the text typed last is kept.
+- The status bar shows *NOT SAVED* when the browser storage is full or unavailable.
 - **Theme**: follow system, light or dark. **Window** remembers its size and position (default 720 × 640).
 
 ### Keyboard
@@ -138,6 +139,8 @@ A plain-text scratchpad with tabs, for jotting things down and moving text in an
 | `Ctrl`+`Shift`+`C` | copy the whole tab |
 | `Ctrl`+`S` | save now (it autosaves anyway) |
 | `Esc` | close the colour picker or menu |
+
+On the Mac, `Alt` is the Option key.
 
 ### Stored data (`localStorage`)
 
@@ -298,6 +301,9 @@ It works like the *natospell* script (one line per alphabet), with more language
   so upper and lower case can be told apart when reading out a password. Off: the words are shown as written in the list.
 - **Letter by letter** (off by default): one cell per character with its word in each language, for reading out slowly.
   *Ch* and *Sch* in German are one cell.
+- **Ch and Sch with *Match case***: one word can only show one case, so *Charlotte* and *Schule* are used for `ch`, `CH`, `sch` and `SCH`;
+  mixed case is spelled letter by letter (`Ch` → `CÄSAR heinrich`).
+- **Spaces** are shown as ␣ (tabs as ⇥), as they count in a password. This differs from natospell, which drops them.
 - **Reference card** (table button or `F1`): the full table of the languages that are switched on, like the *natocode* table.
 - **Privacy**: nothing you type is saved. The text is gone when the window closes.
   An optional recent list (⋯ menu, *Keep a recent list*, off by default) keeps texts you confirm with `Enter`;
@@ -337,7 +343,7 @@ which prints the current phase of the moon as ASCII art.
   identical to the C program's output character for character (checked against the compiled program at 2000 different times).
   Being natori's simpler formula, it can differ slightly from the drawn moon.
 - **Next phases**: next new moon, first quarter, full moon and last quarter with local date, time and countdown.
-  Click one to show that day.
+  Click one to show the moon at that moment.
   The calculation uses the main periodic terms for the sun and moon from Jean Meeus, *Astronomical Algorithms*;
   phase times are within 2 minutes of the *ephem* library from 1990 to 2060.
 - **Other days**: `←` / `→` step a day back or forward, *Now* returns to the present.
@@ -404,6 +410,7 @@ A drawing is kept as a list of shapes, not as a picture, so a typical sketch tak
 - **Editing**: move, resize, copy / cut / paste (also between windows of the page), duplicate, bring to front / send to back, delete,
   undo and redo. Pasting plain text puts it on the board as a text block; pictures cannot be pasted.
 - **Boards**: several boards, switched from the menu at the top left; new, rename, delete (undoable).
+- **Several windows** can have the same board open: changes from both are kept. If both change the same item, the last one saved wins.
 - **Export** (the whole board, or only the selected items) from the share button:
   - *Copy as PNG* (`Ctrl`+`Shift`+`C`) and *Save as PNG*, with a white, dark or transparent background at 1×, 2× or 3×.
   - *Copy as SVG* and *Save as SVG* (`Ctrl`+`S`). A saved SVG contains the drawing itself and can be opened here again and edited.
@@ -490,6 +497,7 @@ Resizing and moving only work in an app or popup window; in a normal tab the pag
 Notes:
 
 - Pages opened from `file://` share one `localStorage` per browser profile, so all keys are prefixed per app: `<app>-app.v1.<name>` (`railwayclock-app.v1.*`, `tasks-app.v1.*`, `scratchpad-app.v1.*`, `e-app.v1.*`, `whatmask-app.v1.*`, `spellme-app.v1.*`, `natori-app.v1.*`, `whiteboard-app.v1.*`).
+- Each file carries a content security policy that stops the page from loading or sending anything over the network. Links you click still open normally.
 - Clearing site data or browsing data for local files in Edge also deletes the tasks, the scratchpad tabs, the e history and variables, and the whiteboard boards. Export or save them first.
 
 ---
