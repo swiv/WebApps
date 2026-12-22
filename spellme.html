@@ -1,7 +1,10 @@
 <!DOCTYPE html>
+<!-- spellme.html, part of WebApps. Licensed under the GNU General Public License, version 2 (GPL-2), see LICENSE. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- no network access: only the code, styles, fonts and images inside this file -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>spellme</title>
@@ -10,7 +13,7 @@
 *{box-sizing:border-box}
 :root{
   --bg:#f4f4f7; --surface:#fff; --surface-2:#f0f0f5; --hover:rgba(20,20,40,.055);
-  --text:#17171c; --muted:#6a6a78; --faint:#a3a3b0; --border:rgba(20,20,40,.09);
+  --text:#17171c; --muted:#6a6a78; --faint:#a3a3b0; --hint:#6e6e7c; --border:rgba(20,20,40,.09);
   --accent:#2f6fe4; --accent-ink:#fff; --accent-soft:rgba(47,111,228,.11);
   --de:#a87a00; --de-soft:rgba(232,176,20,.16);
   --fr:#8b4fd8; --fr-soft:rgba(139,79,216,.10); --it:#16935a; --it-soft:rgba(22,147,90,.10); --es:#c8364b; --es-soft:rgba(200,54,75,.10);
@@ -21,7 +24,7 @@
 }
 :root[data-theme=dark]{
   --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
-  --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+  --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --hint:#8c8c9a; --border:rgba(255,255,255,.08);
   --accent:#7aa7ff; --accent-ink:#0f0f12; --accent-soft:rgba(122,167,255,.15);
   --de:#f2c14e; --de-soft:rgba(242,193,78,.14);
   --fr:#b48cff; --fr-soft:rgba(180,140,255,.14); --it:#4fd18f; --it-soft:rgba(79,209,143,.13); --es:#ff7a8c; --es-soft:rgba(255,122,140,.13);
@@ -32,7 +35,7 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme=light]){
     --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
-    --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+    --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --hint:#8c8c9a; --border:rgba(255,255,255,.08);
     --accent:#7aa7ff; --accent-ink:#0f0f12; --accent-soft:rgba(122,167,255,.15);
     --de:#f2c14e; --de-soft:rgba(242,193,78,.14);
     --fr:#b48cff; --fr-soft:rgba(180,140,255,.14); --it:#4fd18f; --it-soft:rgba(79,209,143,.13); --es:#ff7a8c; --es-soft:rgba(255,122,140,.13);
@@ -79,7 +82,7 @@ h1{margin:0;font:650 28px/1.1 "Segoe UI Variable Display","Segoe UI",system-ui,s
 .tag.it{color:var(--it);background:var(--it-soft)}
 .tag.es{color:var(--es);background:var(--es-soft)}
 .langs{display:flex;gap:4px}
-.lang{height:30px;min-width:40px;padding:0 9px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--faint);font-size:12px;font-weight:700;letter-spacing:.05em;cursor:pointer}
+.lang{height:30px;min-width:40px;padding:0 9px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--hint);font-size:12px;font-weight:700;letter-spacing:.05em;cursor:pointer}
 .lang:hover{color:var(--text)}
 .lang[aria-pressed=true]{color:var(--c);background:var(--cs);border-color:color-mix(in srgb,var(--c) 40%,transparent)}
 .lang[data-l=en]{--c:var(--accent);--cs:var(--accent-soft)} .lang[data-l=de]{--c:var(--de);--cs:var(--de-soft)} .lang[data-l=fr]{--c:var(--fr);--cs:var(--fr-soft)} .lang[data-l=it]{--c:var(--it);--cs:var(--it-soft)} .lang[data-l=es]{--c:var(--es);--cs:var(--es-soft)}
@@ -87,18 +90,18 @@ h1{margin:0;font:650 28px/1.1 "Segoe UI Variable Display","Segoe UI",system-ui,s
 .lang.fixed{cursor:default}
 #gridBtn{margin-right:2px}
 .opts.lists{margin-top:-4px}
-.lbl-sm{font-size:12px;color:var(--faint)}
+.lbl-sm{font-size:12px;color:var(--hint)}
 
 /* Composer */
 .composer{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:4px 6px 4px 14px;display:flex;align-items:center;gap:6px;transition:border-color .15s,box-shadow .15s}
 .composer:focus-within{border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 0 0 4px var(--accent-soft),var(--shadow)}
 #input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:17px/1.5 var(--mono);color:var(--text);padding:9px 0}
-#input::placeholder{color:var(--faint);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:15px}
-.hint{margin:6px 4px 0;font-size:12px;color:var(--faint);min-height:18px}
+#input::placeholder{color:var(--hint);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:15px}
+.hint{margin:6px 4px 0;font-size:12px;color:var(--hint);min-height:18px}
 
 /* Recent */
 .recent{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:6px 0 4px}
-.recent .lbl{font-size:11.5px;color:var(--faint);margin-right:2px}
+.recent .lbl{font-size:11.5px;color:var(--hint);margin-right:2px}
 .chip{display:inline-flex;align-items:center;height:24px;padding:0 9px;border:0;border-radius:999px;background:var(--surface-2);color:var(--muted);font:12px var(--mono);cursor:pointer;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
 .chip:hover{color:var(--text);filter:brightness(.97)}
 :root[data-theme=dark] .chip:hover{filter:brightness(1.2)}

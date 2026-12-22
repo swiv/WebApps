@@ -1,7 +1,10 @@
 <!DOCTYPE html>
+<!-- whatmask.html, part of WebApps. Licensed under the GNU General Public License, version 2 (GPL-2), see LICENSE. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- no network access: only the code, styles, fonts and images inside this file -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Whatmask</title>
@@ -10,7 +13,7 @@
 *{box-sizing:border-box}
 :root{
   --bg:#f4f4f7; --surface:#fff; --surface-2:#f0f0f5; --hover:rgba(20,20,40,.055);
-  --text:#17171c; --muted:#6a6a78; --faint:#a3a3b0; --border:rgba(20,20,40,.09);
+  --text:#17171c; --muted:#6a6a78; --faint:#a3a3b0; --hint:#6e6e7c; --border:rgba(20,20,40,.09);
   --accent:#2f6fe4; --accent-ink:#fff; --accent-soft:rgba(47,111,228,.11);
   --danger:#d64545; --danger-soft:rgba(214,69,69,.11);
   --ok:#1a9a52; --ok-soft:rgba(26,154,82,.13);
@@ -21,7 +24,7 @@
 }
 :root[data-theme=dark]{
   --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
-  --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+  --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --hint:#8c8c9a; --border:rgba(255,255,255,.08);
   --accent:#7aa7ff; --accent-ink:#0f0f12; --accent-soft:rgba(122,167,255,.15);
   --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
   --ok:#4ad386; --ok-soft:rgba(74,211,134,.15);
@@ -32,7 +35,7 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme=light]){
     --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
-    --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+    --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --hint:#8c8c9a; --border:rgba(255,255,255,.08);
     --accent:#7aa7ff; --accent-ink:#0f0f12; --accent-soft:rgba(122,167,255,.15);
     --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
     --ok:#4ad386; --ok-soft:rgba(74,211,134,.15);
@@ -65,15 +68,15 @@ h1{margin:0;font:650 28px/1.1 "Segoe UI Variable Display","Segoe UI",system-ui,s
 .composer.ok{border-color:color-mix(in srgb,var(--ok) 60%,transparent)}
 .composer.ok:focus-within{border-color:color-mix(in srgb,var(--ok) 60%,transparent);box-shadow:0 0 0 4px var(--ok-soft),var(--shadow)}
 .composer.ok svg.lead{color:var(--ok)}
-.composer svg.lead{width:18px;height:18px;color:var(--faint);flex:none}
+.composer svg.lead{width:18px;height:18px;color:var(--hint);flex:none}
 #input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:16.5px/1.5 var(--mono);color:var(--text);padding:9px 0}
-#input::placeholder{color:var(--faint);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:15px}
+#input::placeholder{color:var(--hint);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:15px}
 .detect{flex:none;font-size:12px;color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:2px 9px;white-space:nowrap;font-weight:550}
 .status{min-height:22px;margin:7px 4px 0;font-size:12.5px;color:var(--muted)}
 
 /* Recent */
 .recent{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:2px 0 14px}
-.recent .lbl{font-size:11.5px;color:var(--faint);margin-right:2px}
+.recent .lbl{font-size:11.5px;color:var(--hint);margin-right:2px}
 .chip{display:inline-flex;align-items:center;height:24px;padding:0 9px;border:0;border-radius:999px;background:var(--surface-2);color:var(--muted);font:12px var(--mono);cursor:pointer;white-space:nowrap}
 .chip:hover{color:var(--text);filter:brightness(.97)}
 :root[data-theme=dark] .chip:hover{filter:brightness(1.2)}
@@ -81,7 +84,7 @@ h1{margin:0;font:650 28px/1.1 "Segoe UI Variable Display","Segoe UI",system-ui,s
 /* Result cards */
 .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden;animation:enter .2s ease-out}
 .card h2{margin:0;padding:11px 14px 7px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:650;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.card h2 small{font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--faint)}
+.card h2 small{font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--hint)}
 .rows{padding:0 6px 6px}
 .row{display:grid;grid-template-columns:minmax(120px,auto) 1fr;align-items:baseline;gap:12px;padding:5px 8px;border-radius:8px}
 .row.sep{margin-top:5px;border-top:1px solid var(--border);border-radius:0 0 8px 8px;padding-top:9px}
@@ -93,7 +96,7 @@ h1{margin:0;font:650 28px/1.1 "Segoe UI Variable Display","Segoe UI",system-ui,s
 .row .v .note{font:12px "Segoe UI",system-ui,sans-serif;color:var(--muted);margin-left:6px}
 .row .v.big{font-size:16px;font-weight:650}
 .row .v .nb{color:var(--accent);font-weight:600}
-.row .v .hb{color:var(--faint)}
+.row .v .hb{color:var(--hint)}
 .row .v a{color:var(--accent);text-decoration:none;cursor:pointer}
 .row .v a:hover{text-decoration:underline}
 /* Reference table */

@@ -1,7 +1,11 @@
 <!DOCTYPE html>
+<!-- e.html, part of WebApps. Licensed under the GNU General Public License, version 2 (GPL-2), see LICENSE.
+     Contains a port of e by Apostolos Dimitromanolakis, also GPL-2. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- no network access: only the code, styles, fonts and images inside this file -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>e</title>
@@ -10,7 +14,7 @@
 *{box-sizing:border-box}
 :root{
   --bg:#f4f4f7; --surface:#fff; --surface-2:#f0f0f5; --hover:rgba(20,20,40,.055);
-  --text:#17171c; --muted:#6a6a78; --faint:#a3a3b0; --border:rgba(20,20,40,.09);
+  --text:#17171c; --muted:#6a6a78; --faint:#a3a3b0; --hint:#6e6e7c; --border:rgba(20,20,40,.09);
   --accent:#0e9384; --accent-ink:#fff; --accent-soft:rgba(14,147,132,.12);
   --danger:#d64545; --danger-soft:rgba(214,69,69,.11);
   --shadow:0 1px 2px rgba(20,20,40,.04),0 6px 20px -12px rgba(20,20,40,.18);
@@ -20,7 +24,7 @@
 }
 :root[data-theme=dark]{
   --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
-  --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+  --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --hint:#8c8c9a; --border:rgba(255,255,255,.08);
   --accent:#3fd0bd; --accent-ink:#0f0f12; --accent-soft:rgba(63,208,189,.15);
   --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
   --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px -12px rgba(0,0,0,.6);
@@ -30,7 +34,7 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme=light]){
     --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
-    --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+    --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --hint:#8c8c9a; --border:rgba(255,255,255,.08);
     --accent:#3fd0bd; --accent-ink:#0f0f12; --accent-soft:rgba(63,208,189,.15);
     --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
     --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px -12px rgba(0,0,0,.6);
@@ -88,7 +92,7 @@ h1{margin:0;font:italic 700 30px/1 Georgia,"Times New Roman",serif;letter-spacin
 .entry .res:hover{background:var(--accent-soft);color:var(--accent)}
 .entry .warn{grid-column:1/-1;justify-self:end;font-size:11.5px;color:var(--muted)}
 .entry.new{animation:enter .25s ease-out}
-.empty{margin:auto 0 0;text-align:center;padding:30px 10px 26px;color:var(--faint)}
+.empty{margin:auto 0 0;text-align:center;padding:30px 10px 26px;color:var(--hint)}
 .empty .big{font:italic 700 54px/1 Georgia,serif;color:var(--accent);opacity:.45}
 .empty b{display:block;color:var(--muted);font-weight:600;font-size:15px;margin-top:6px}
 .empty code{font:12.5px var(--mono);background:var(--surface-2);padding:1px 6px;border-radius:5px;color:var(--muted);cursor:pointer}
@@ -112,17 +116,17 @@ h1{margin:0;font:italic 700 30px/1 Georgia,"Times New Roman",serif;letter-spacin
 .in-row{position:relative;display:flex;align-items:center;padding:4px 6px 0 14px}
 .in-wrap{position:relative;flex:1;min-width:0}
 #input{width:100%;border:0;outline:0;background:transparent;font:16px/1.5 var(--mono);color:var(--text);padding:9px 0 7px}
-#input::placeholder{color:var(--faint)}
+#input::placeholder{color:var(--hint)}
 .caret{position:absolute;bottom:4px;height:2.5px;width:1ch;font:16px var(--mono);background:var(--danger);border-radius:2px;pointer-events:none;transition:left .1s}
 .out-row{display:flex;align-items:center;gap:8px;min-height:44px;padding:2px 6px 8px 14px;border-top:1px dashed var(--border);margin:0 8px 0 0}
 #output{flex:1;min-width:0;font:600 19px/1.35 var(--mono);text-align:right;overflow-wrap:anywhere;padding-top:6px;color:var(--text)}
-#output .eq{color:var(--faint);font-weight:400;margin-right:.4ch}
+#output .eq{color:var(--hint);font-weight:400;margin-right:.4ch}
 #output .line{display:block}
-#output.pending{color:var(--faint)}
+#output.pending{color:var(--hint)}
 #output.err{font:500 13.5px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--muted);text-align:left}
 #output.err.hard{color:var(--danger)}
 #output .note{display:block;font:12px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--muted);font-weight:400}
-.hint{position:absolute;right:10px;top:calc(100% + 5px);font-size:11px;color:var(--faint);white-space:nowrap;visibility:hidden;pointer-events:none}
+.hint{position:absolute;right:10px;top:calc(100% + 5px);font-size:11px;color:var(--hint);white-space:nowrap;visibility:hidden;pointer-events:none}
 .composer:focus-within .hint{visibility:visible}
 kbd{font:inherit;font-size:10.5px;padding:1px 5px;border-radius:5px;border:1px solid var(--border);background:var(--surface-2);color:var(--muted)}
 .foot-space{height:20px;flex:none}

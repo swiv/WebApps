@@ -1,7 +1,10 @@
 <!DOCTYPE html>
+<!-- tasks.html, part of WebApps. Licensed under the GNU General Public License, version 2 (GPL-2), see LICENSE. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- no network access: only the code, styles, fonts and images inside this file -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Tasks</title>
@@ -10,7 +13,7 @@
 *{box-sizing:border-box}
 :root{
   --bg:#f4f4f7; --surface:#fff; --surface-2:#f0f0f5; --hover:rgba(20,20,40,.055);
-  --text:#17171c; --muted:#6a6a78; --faint:#a3a3b0; --border:rgba(20,20,40,.09);
+  --text:#17171c; --muted:#6a6a78; --faint:#a3a3b0; --hint:#6e6e7c; --border:rgba(20,20,40,.09);
   --accent:#5a5bd8; --accent-ink:#fff; --accent-soft:rgba(90,91,216,.12);
   --danger:#d64545; --danger-soft:rgba(214,69,69,.11);
   --shadow:0 1px 2px rgba(20,20,40,.04),0 6px 20px -12px rgba(20,20,40,.18);
@@ -19,7 +22,7 @@
 }
 :root[data-theme=dark]{
   --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
-  --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+  --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --hint:#8c8c9a; --border:rgba(255,255,255,.08);
   --accent:#8b8dff; --accent-ink:#0f0f12; --accent-soft:rgba(139,141,255,.16);
   --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
   --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px -12px rgba(0,0,0,.6);
@@ -29,7 +32,7 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme=light]){
     --bg:#0f0f12; --surface:#18181d; --surface-2:#22222a; --hover:rgba(255,255,255,.055);
-    --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --border:rgba(255,255,255,.08);
+    --text:#ececf2; --muted:#9c9cac; --faint:#62626f; --hint:#8c8c9a; --border:rgba(255,255,255,.08);
     --accent:#8b8dff; --accent-ink:#0f0f12; --accent-soft:rgba(139,141,255,.16);
     --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
     --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px -12px rgba(0,0,0,.6);
@@ -73,7 +76,7 @@ h1{margin:0;font:650 28px/1.1 "Segoe UI Variable Display","Segoe UI",system-ui,s
 .composer:focus-within{border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 0 0 4px var(--accent-soft),var(--shadow)}
 .composer .row{display:flex;align-items:flex-end;gap:2px}
 .composer textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;resize:none;font:inherit;font-size:15px;color:inherit;padding:8px 0;line-height:1.45;max-height:220px;overflow-y:auto}
-.composer textarea::placeholder{color:var(--faint)}
+.composer textarea::placeholder{color:var(--hint)}
 .composer .tools{display:flex;align-items:center;gap:2px;padding-bottom:1px}
 .add-btn{width:34px;height:34px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;cursor:pointer;transition:opacity .15s,transform .1s}
 .add-btn svg{width:18px;height:18px}
@@ -82,7 +85,7 @@ h1{margin:0;font:650 28px/1.1 "Segoe UI Variable Display","Segoe UI",system-ui,s
 .composer .meta{display:none;align-items:center;gap:8px;padding:0 4px 6px 0;min-height:30px}
 .composer.has-date .meta{display:flex}
 /* hint sits outside the layout flow so focusing/blurring never shifts the list */
-.hint{position:absolute;right:10px;top:calc(100% + 5px);font-size:11px;color:var(--faint);white-space:nowrap;visibility:hidden;pointer-events:none}
+.hint{position:absolute;right:10px;top:calc(100% + 5px);font-size:11px;color:var(--hint);white-space:nowrap;visibility:hidden;pointer-events:none}
 .composer:focus-within .hint{visibility:visible}
 kbd{font:inherit;font-size:10.5px;padding:1px 5px;border-radius:5px;border:1px solid var(--border);background:var(--surface-2);color:var(--muted)}
 
@@ -104,7 +107,7 @@ kbd{font:inherit;font-size:10.5px;padding:1px 5px;border-radius:5px;border:1px s
 .item:hover{box-shadow:var(--shadow)}
 .item.new{animation:enter .28s ease-out}
 .item.dragging{opacity:.35;border-style:dashed}
-.grip{flex:none;width:16px;height:22px;display:grid;place-items:center;color:var(--faint);cursor:grab;opacity:0;transition:opacity .15s}
+.grip{flex:none;width:16px;height:22px;display:grid;place-items:center;color:var(--hint);cursor:grab;opacity:0;transition:opacity .15s}
 .grip svg{width:14px;height:14px}
 .item:hover .grip{opacity:1}
 .grip.off,.list.sorted .grip{visibility:hidden}
@@ -130,7 +133,7 @@ kbd{font:inherit;font-size:10.5px;padding:1px 5px;border-radius:5px;border:1px s
 .swatch svg{width:13px;height:13px;visibility:hidden}
 .swatch[aria-pressed=true]{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--tc)}
 .swatch[aria-pressed=true] svg{visibility:visible}
-.swatch.none{background:transparent;border:1.5px dashed var(--faint);color:var(--faint);--tc:var(--faint)}
+.swatch.none{background:transparent;border:1.5px dashed var(--faint);color:var(--hint);--tc:var(--faint)}
 .swatch.none svg{visibility:visible}
 .swatch:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .item.completing .check{animation:pop .3s ease-out}
@@ -147,7 +150,7 @@ kbd{font:inherit;font-size:10.5px;padding:1px 5px;border-radius:5px;border:1px s
 textarea.edit{display:block;width:100%;border:0;outline:0;resize:none;font:inherit;color:inherit;background:var(--surface-2);border-radius:8px;padding:5px 8px;margin:-5px 0 -5px -8px;width:calc(100% + 8px);line-height:1.45;box-shadow:0 0 0 2px var(--accent-soft)}
 
 /* Empty */
-.empty{text-align:center;padding:56px 0 30px;color:var(--faint)}
+.empty{text-align:center;padding:56px 0 30px;color:var(--hint)}
 .empty svg{width:44px;height:44px;margin:0 auto 10px;color:var(--accent);opacity:.5}
 .empty b{display:block;color:var(--muted);font-weight:600;font-size:15px}
 .empty span{font-size:13px}
@@ -161,7 +164,7 @@ textarea.edit{display:block;width:100%;border:0;outline:0;resize:none;font:inher
 .done-toggle svg{width:14px;height:14px;transition:transform .2s}
 .done-section.open .done-toggle svg{transform:rotate(90deg)}
 .count{background:var(--surface-2);padding:0 7px;border-radius:999px;font-size:11.5px;line-height:18px}
-.text-btn{border:0;background:transparent;color:var(--faint);font-size:12px;padding:5px 8px;border-radius:8px;cursor:pointer}
+.text-btn{border:0;background:transparent;color:var(--hint);font-size:12px;padding:5px 8px;border-radius:8px;cursor:pointer}
 .text-btn:hover{color:var(--danger);background:var(--danger-soft)}
 .done-section:not(.open) #doneList,.done-section:not(.open) .text-btn{display:none}
 .list.done-list .item{background:transparent;border-color:transparent}
